@@ -103,7 +103,7 @@ html.side{padding:0}html.side body{position:fixed;left:0;top:0;transform-origin:
 <div id="finish" hidden><h2>One more step</h2><p id="finishHow"></p><textarea id="worldText" rows="4" readonly aria-label="Text for GitHub"></textarea><div class="row"><button id="worldCopy">Copy</button><a id="worldGo" target="_blank" rel="noopener">Open GitHub</a></div></div>
 <h2>My money</h2><input id="amount" type="number" inputmode="numeric" min="0" aria-label="Amount of money" placeholder="Any amount">
 <div class="row"><button id="addMoney">Add it</button><button id="setMoney">Set my money to it</button></div>
-<h2>Badges</h2><select id="badge" aria-label="Badge"><option>Moderator</option><option>Admin</option><option>VIP</option><option>Helper</option><option>Pro rider</option></select>
+<h2>Badges</h2><select id="badge" aria-label="Badge"><option>Content creator</option><option>Moderator</option><option>Admin</option><option>VIP</option><option>Helper</option><option>Pro rider</option></select>
 <input id="code" maxlength="6" autocapitalize="characters" aria-label="Player code" placeholder="Player code (empty = me)">
 <div class="row"><button id="give">Give badge</button></div><div id="holders"></div></div>
 <div id="rider" hidden><div class="top"><h1>Rider</h1><button id="closeRider">Back</button></div><canvas aria-label="Your rider"></canvas><div id="gear"></div><div id="styles"></div><p id="tip" hidden>Set Helmet to None to see your whole haircut.</p><div id="gearColors"></div></div>
@@ -648,9 +648,9 @@ function paintAll(){
   for(let n=0;n<18;n++)line([[sx,G-3],[sx-Math.random()*S*.5,G-3-Math.random()*S*.22]],2,n%2?'#ffd24a':'#ff8a2a')}
  party.tags();x.textAlign='left';x.fillStyle='#7dff9b';x.font='700 18px system-ui';x.fillText(cash(money)+(boosted||scraped?'  +$'+((boosted?5:0)+(scraped?2:0))+' boost':''),14,102);
  if(pop>0){pop-=fdt;x.textAlign='center';x.font='700 16px system-ui';{const w=x.measureText(popText).width+24;x.fillStyle='#17161de0';x.beginPath();x.roundRect?x.roundRect(W/2-w/2,H*.36-20,w,30,15):x.rect(W/2-w/2,H*.36-20,w,30);x.fill();x.fillStyle='#7dff9b'}x.fillText(popText,W/2,H*.36)}
- const tags=[owner&&'★ OWNER',(gifts.badge()||badges[myCode])&&String(gifts.badge()||badges[myCode]).toUpperCase()].filter(Boolean);
+ const tags=[owner&&(gifts.signed()?'👑 OWNER':'Tap Bikes, Owner to show your badge'),(gifts.badge()||badges[myCode])&&(b=>b==='Content creator'?'🎥 CONTENT CREATOR':b.toUpperCase())(String(gifts.badge()||badges[myCode]))].filter(Boolean);
  if(tags.length&&crash<=0){const px=hx,py=hy+sus,bx=W/2-S*(.6*Math.cos(th)-.5*Math.sin(th))+S*(px*Math.cos(th)+py*Math.sin(th)),by=G-lift-.26*S+S*(py*Math.cos(th)-px*Math.sin(th))-S*.28,cx=Math.max(60,Math.min(W-60,bx)),cy=Math.max(100,by);
-  x.textAlign='center';x.font='700 14px system-ui';tags.forEach((t,n)=>{const w=x.measureText(t).width+22,y=cy-(tags.length-1-n)*30;x.fillStyle=t[0]==='★'?'#ffd24a':'#7cc4ff';x.beginPath();x.roundRect?x.roundRect(cx-w/2,y-13,w,26,13):x.rect(cx-w/2,y-13,w,26);x.fill();x.fillStyle='#1d1830';x.fillText(t,cx,y+5)})}
+  x.textAlign='center';x.font='700 14px system-ui';tags.forEach((t,n)=>{const w=x.measureText(t).width+22,y=cy-(tags.length-1-n)*30;x.fillStyle=t.startsWith('👑')?'#ffd24a':t.startsWith('🎥')?'#ff7eb3':'#7cc4ff';x.beginPath();x.roundRect?x.roundRect(cx-w/2,y-13,w,26,13):x.rect(cx-w/2,y-13,w,26);x.fill();x.fillStyle='#1d1830';x.fillText(t,cx,y+5)})}
  if(debris&&crash<=0)drawDebris(G,S);
  if(th>lim()&&alt<.05&&crash<=0&&!broken[paint.name]){x.fillStyle='#fff';x.textAlign='center';x.font='700 18px system-ui';x.fillText('Fender scraping! Brake!',W/2,MY(.22))}
  x.fillStyle='#fff';x.textAlign='left';x.font='700 26px system-ui';x.fillText(Math.round(v*2.237)+' mph',14,34);
@@ -815,6 +815,8 @@ const party=(()=>{
   for(const r of riders.values()){const t=JSON.stringify(r.raw.bg||0);if(t!==r.tagSeen){r.tagSeen=t;gifts.real(r.raw.bg,r.to.sid).then(b=>{r.badge=b;gifts.refresh()})}}
   // new arrivals start right behind someone, so nobody is miles apart
   if(!placed&&riders.size){placed=true;jump()}show();const n=[...riders.keys()].join();if(n!==lastWho){lastWho=n;gifts.refresh()}}
+ // only one rider can wear the owner badge, and only while it's fresh
+ const badgeOf=r=>{if(r.badge!=='OWNER')return r.badge;if(!gifts.fresh(r.raw.bg?.[3]))return'';for(const q of riders.values())if(q.badge==='OWNER'&&q.to.sid===r.to.sid)return q===r?'OWNER':'';return''};
  const pos=()=>dist+off,nearest=()=>[...riders.values()].sort((a,b)=>Math.abs(a.x-pos())-Math.abs(b.x-pos()))[0];
  function jump(){const r=nearest();if(r)off=r.x-9-dist}
  function lost(){here=null;riders.clear();show();tell('Lost connection')}
@@ -844,29 +846,31 @@ const party=(()=>{
  let tags=[];
  function drawAll(G,S){tags=[];if(!here||!riders.size)return;const h=S*.3,s=S*.6,gy=G-h*.45;
   x.fillStyle=MAPS[curMap()].lane;x.fillRect(0,G-h,W,h);x.fillStyle='#ffffff30';x.fillRect(0,G-h,W,2);x.fillStyle='#e8d8a088';for(let i=-1;i<W/S+2;i++)x.fillRect(i*S-(dist*S*.6)%S,G-5,S*.45,2);
-  const near=[...riders.values()].sort((a,b)=>Math.abs(a.x-pos())-Math.abs(b.x-pos())).slice(0,4).reverse();
+  const near=[...riders.values()].sort((a,b)=>Math.abs(a.x-pos())-Math.abs(b.x-pos())).sort((a,b)=>(badgeOf(b)==='OWNER')-(badgeOf(a)==='OWNER')).slice(0,4).reverse();
   near.forEach((r,i)=>{const d=r.x-pos(),far=Math.abs(d)>60,px=W/2+Math.sign(d)*W*.4*(1-Math.exp(-Math.abs(d)/6));
    const ft=Math.round(Math.abs(d)*3.281),label=far?(d<0?'◀ ':'')+r.to.name+' '+ft+' ft'+(d>0?' ▶':''):r.to.name+(r.to.crash?' crashed!':r.to.w>5?' '+r.to.w+' ft':'');
    if(!far){x.fillStyle='#0006';x.beginPath();x.ellipse(px,gy+2,s*.85,4,0,0,7);x.fill();ghost(r,px,gy,s,r.to.h*s*.7)}
-   tags.push([label,px,Math.max(150,gy-s*1.62-r.to.h*s*.7)-(near.length-1-i)*24,r.to.crash,r.badge])})}
+   tags.push([label,px,Math.max(150,gy-s*1.62-r.to.h*s*.7)-(near.length-1-i)*24,r.to.crash,badgeOf(r)])})}
  // name tags go on top of everything
  function drawTags(){if(msg){x.fillStyle='#ffd24a';x.textAlign='center';x.font='700 16px system-ui';x.fillText(msg,W/2,MY(.36))}
-  for(let[label,px,y,down,bd]of tags){if(bd)label=(bd==='OWNER'?'👑 OWNER ':'★ '+bd+' ')+label;x.font='700 13px system-ui';x.textAlign='center';const w=x.measureText(label).width+16,cx=Math.max(w/2+6,Math.min(W-w/2-6,px));
-   x.fillStyle='#17161dcc';x.beginPath();x.roundRect?x.roundRect(cx-w/2,y-12,w,22,11):x.rect(cx-w/2,y-12,w,22);x.fill();x.fillStyle=down?'#ff8a7a':bd==='OWNER'?'#ffd24a':bd?'#7dff9b':'#7cc4ff';x.fillText(label,cx,y+4)}}
- return{tick(dt){try{tick(dt)}catch(e){}},draw:drawAll,tags:drawTags,pos:()=>here?pos():dist,riders:()=>[...riders.values()].filter(r=>r.to.sid).map(r=>({sid:r.to.sid,code:r.to.code,name:r.to.name,badge:r.badge})),gift:g=>here?.gift(g),map:()=>here?riders.get(here.host?.())?.to.m||'':'',hostName:()=>here?riders.get(here.host?.())?.to.name||'':''}})();
+  for(let[label,px,y,down,bd]of tags){const own=bd==='OWNER',cc=bd==='Content creator';if(bd)label=(own?'👑 OWNER · ':cc?'🎥 Creator · ':'★ '+bd+' ')+label;x.font=own?'800 15px system-ui':'700 13px system-ui';x.textAlign='center';const t=own?15:11,w=x.measureText(label).width+(own?24:16),cx=Math.max(w/2+6,Math.min(W-w/2-6,px));if(own)y-=9;
+   x.fillStyle=own?'#ffd24a':cc?'#e0307a':'#17161dcc';x.beginPath();x.roundRect?x.roundRect(cx-w/2,y-t,w,t*2,t):x.rect(cx-w/2,y-t,w,t*2);x.fill();x.fillStyle=own?'#1d1830':cc?'#fff':down?'#ff8a7a':bd?'#7dff9b':'#7cc4ff';x.fillText(label,cx,y+(own?5:4))}}
+ return{tick(dt){try{tick(dt)}catch(e){}},draw:drawAll,tags:drawTags,pos:()=>here?pos():dist,riders:()=>[...riders.values()].filter(r=>r.to.sid).map(r=>({sid:r.to.sid,code:r.to.code,name:r.to.name,badge:badgeOf(r)})),gift:g=>here?.gift(g),map:()=>here?riders.get(here.host?.())?.to.m||'':'',hostName:()=>here?riders.get(here.host?.())?.to.name||'':''}})();
 // gifts from the owner. each one is signed with a key only the owner code can unlock, so nobody else can hand out money or badges
 const gifts=(()=>{
  const K={"pub":"BCl6d2gwZNT8Meb2KHBZdpl58JHbQuaF8a6hPwaBMy5z35bo2tL4du+oqnb/B2AS/nF6OADTqXMOR8yeOapygO0=","salt":"fqh4CFTRy0PgG0vCp0Gu4Q==","iv":"K/nrlb9+iWWuYjvl","box":"P/W0D0jOUl9IX0kYVQCRtJ47Ns/LqZGb8CUp74Fm6VOzvcT5LEZV1fBis4JR1mhR4+kl2BnTC7G4mKR4vDTcpa2TVr75q6AFosrqzNr9pgl1uM1RafruiKvX4lmz234T8PofZTAzvcSEH7FDHbKTuCK04xid4GwigaHAhXJ3NrYeKTMcCA4yVc5IhiyKhky3289RQp9GTfG/wg=="},enc=new TextEncoder(),un=s=>Uint8Array.from(atob(s),q=>q.charCodeAt(0)),b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),EC={name:'ECDSA',namedCurve:'P-256'},SG={name:'ECDSA',hash:'SHA-256'},S=crypto.subtle;
- const sid=Array.from(crypto.getRandomValues(new Uint8Array(9)),n=>(n%36).toString(36)).join(''),seen=new Set(),waiting=new Map(),BADGES=['VIP','Moderator','Admin','Helper','Pro rider'];
+ const sid=Array.from(crypto.getRandomValues(new Uint8Array(9)),n=>(n%36).toString(36)).join(''),seen=new Set(),waiting=new Map(),BADGES=['Content creator','VIP','Moderator','Admin','Helper','Pro rider'];
  const pub=S?S.importKey('raw',un(K.pub),EC,false,['verify']):Promise.reject();pub.catch(()=>{});let key=null,mine=null,ownerTag=null,target='all';
  const check=async(text,sig)=>{try{return await S.verify(SG,await pub,un(sig),enc.encode(text))}catch(e){return false}},sign=async text=>b64(await S.sign(SG,key,enc.encode(text)));
- const load=async raw=>{key=await S.importKey('pkcs8',un(raw),EC,false,['sign']);ownerTag=['OWNER',sid,await sign('tag|OWNER|'+sid)]};
+ const load=async raw=>{key=await S.importKey('pkcs8',un(raw),EC,false,['sign']);await stamp()},stamp=async()=>{const t=Date.now();ownerTag=['OWNER',sid,await sign('tag|OWNER|'+sid+'|'+t),t]};
+ setInterval(()=>{if(key)stamp().catch(()=>{})},60000);
  async function unlock(code){try{const m=await S.importKey('raw',enc.encode(code.toUpperCase().replace(/[^A-Z0-9]/g,'')),'PBKDF2',false,['deriveKey']),a=await S.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un(K.salt),iterations:500000},m,{name:'AES-GCM',length:256},false,['decrypt']),raw=b64(await S.decrypt({name:'AES-GCM',iv:un(K.iv)},a,un(K.box)));
-   await load(raw);try{localStorage.setItem('ownerKey',raw);localStorage.setItem('owner','1')}catch(e){}return true}catch(e){return false}}
+   await load(raw);owner=true;try{localStorage.setItem('ownerKey',raw);localStorage.setItem('owner','1')}catch(e){}return true}catch(e){return false}}
  (async()=>{try{const raw=localStorage.getItem('ownerKey');if(raw&&localStorage.getItem('owner')==='1')await load(raw)}catch(e){}
   try{const t=JSON.parse(localStorage.getItem('badge'));if(t&&BADGES.includes(t[0])&&t[1]===myCode&&await check('tag|'+t[0]+'|'+t[1],t[2]))mine=t}catch(e){}})();
+ const fresh=t=>Number.isFinite(t)&&Math.abs(Date.now()-t)<300000;
  // a badge someone else is wearing only shows if the owner really gave it
- const real=async(t,theirSid)=>Array.isArray(t)&&typeof t[2]==='string'&&(t[0]==='OWNER'?t[1]===theirSid:BADGES.includes(t[0])&&/^[A-Z0-9]{6}$/.test(t[1]))&&await check('tag|'+t[0]+'|'+t[1],t[2])?t[0]:'';
+ const real=async(t,theirSid)=>Array.isArray(t)&&typeof t[2]==='string'&&(t[0]==='OWNER'?t[1]===theirSid&&theirSid!==sid&&fresh(t[3]):BADGES.includes(t[0])&&/^[A-Z0-9]{6}$/.test(t[1]))&&await check('tag|'+t[0]+'|'+t[1]+(t[0]==='OWNER'?'|'+t[3]:''),t[2])?t[0]:'';
  async function hear(g,room){if(!g||typeof g!=='object')return;if(typeof g.ack==='string'){const w=waiting.get(g.ack);if(w){waiting.delete(g.ack);w()}return}
   if(g.to!==sid||typeof g.id!=='string'||seen.has(g.id)||!(await check(['gift',g.to,g.id,g.money,g.badge].join('|'),g.sig))||seen.has(g.id))return;seen.add(g.id);
   const n=Math.floor(+g.money)||0;if(n>0&&n<=1e6){money=Math.min(1e12,money+n);save();popText='🎁 The owner gave you '+cash(n)+'!';pop=5}
@@ -884,9 +888,9 @@ const gifts=(()=>{
  $('giveOpen').onclick=()=>{Object.keys(keys).forEach(k=>keys[k]=0);document.querySelectorAll('[data-k]').forEach(b=>b.classList.remove('on'));note('');sheet.hidden=false;draw()};$('giveClose').onclick=()=>sheet.hidden=true;
  $('giveUnlock').onclick=async()=>{note('Checking...');if(await unlock($('giveCode').value)){note('');draw()}else note("That code isn't right.")};
  for(const n of[100,500,1000,5000]){const b=document.createElement('button');b.textContent=cash(n);b.onclick=()=>send(n,'');$('giveMoney').append(b)}
- for(const n of[...BADGES,'none']){const b=document.createElement('button');b.textContent=n==='none'?'No badge':n;b.onclick=()=>send(0,n);$('giveBadge').append(b)}
+ for(const n of[...BADGES,'none']){const b=document.createElement('button');b.textContent=n==='none'?'No badge':n==='Content creator'?'🎥 Content creator':n;b.onclick=()=>send(0,n);$('giveBadge').append(b)}
  $('giveOther').onclick=()=>{const n=Math.floor(+$('giveAmount').value);if(!(n>0&&n<=1e6)){note('Type an amount from 1 to 1,000,000.');return}send(n,'')};
- return{sid,unlock,hear,real,tag:()=>key?ownerTag:mine,badge:()=>mine?mine[0]:'',refresh:()=>{$('giveOpen').hidden=!owner;if(!sheet.hidden)draw()},cert:()=>mine}})();
+ return{sid,unlock,hear,real,fresh,signed:()=>!!key,tag:()=>key?ownerTag:mine,badge:()=>mine?mine[0]:'',refresh:()=>{$('giveOpen').hidden=!owner;if(!sheet.hidden)draw()},cert:()=>mine}})();
 // keep the picture sharp when the bars above it change size
 if(window.ResizeObserver)new ResizeObserver(()=>{if(Math.max(80,c.clientWidth)!==W||Math.max(80,c.clientHeight)!==H)size()}).observe(c);
 // sound effects: everything is made live with Web Audio, no sound files
@@ -1029,8 +1033,8 @@ requestAnimationFrame(frame);
   try{window.restoring=true;for(const k in out)localStorage.setItem(k,JSON.stringify(out[k]));localStorage.setItem('wheel',d.wheel===true?'1':'0');localStorage.setItem('bike',BIKES[d.bike]?d.bike:2);if(Object.hasOwn(POWER,d.mode))localStorage.setItem('mode',d.mode);if(Object.hasOwn(MAPS,d.map))localStorage.setItem('map',d.map);if(/^[A-Z0-9]{6}$/.test(d.code))localStorage.setItem('code',d.code);if(Array.isArray(d.badge))localStorage.setItem('badge',JSON.stringify(d.badge));location.reload()}
   catch(e){window.restoring=false;say("This browser won't save. Turn off Private Browsing and try again.")}}})();
 // owner sign-in, and the copy button for finishing on GitHub
-$('ownerOpen').onclick=()=>{if(owner){try{localStorage.removeItem('owner');localStorage.removeItem('ownerKey')}catch(e){}location.reload();return}$('ownerIn').hidden=false;$('ownerCode').focus()};
-document.getElementById('open').addEventListener('click',()=>$('ownerOpen').textContent=owner?'Turn off owner mode on this phone':'Owner');
+$('ownerOpen').onclick=()=>{if(owner&&gifts.signed()){try{localStorage.removeItem('owner');localStorage.removeItem('ownerKey')}catch(e){}location.reload();return}$('ownerIn').hidden=false;$('ownerCode').focus()};
+document.getElementById('open').addEventListener('click',()=>$('ownerOpen').textContent=!owner?'Owner':gifts.signed()?'Turn off owner mode on this phone':'👑 Type my owner code to show my badge');
 $('ownerGo').onclick=async()=>{if(!(await window.claude.unlock($('ownerCode').value))||!(await gifts.unlock($('ownerCode').value))){$('ownerMsg').textContent="That code isn't right.";return}try{localStorage.setItem('owner','1');location.reload()}catch(e){$('ownerMsg').textContent="This browser won't save. Turn off Private Browsing."}};
 $('worldCopy').onclick=async()=>{const b=$('worldText');try{await navigator.clipboard.writeText(b.value)}catch(e){b.select();document.execCommand('copy')}say('Copied!')};
 // ask the browser to hold on to saves
