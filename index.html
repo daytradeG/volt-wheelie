@@ -850,10 +850,10 @@ const party=(()=>{
   near.forEach((r,i)=>{const d=r.x-pos(),far=Math.abs(d)>60,px=W/2+Math.sign(d)*W*.4*(1-Math.exp(-Math.abs(d)/6));
    const ft=Math.round(Math.abs(d)*3.281),label=far?(d<0?'◀ ':'')+r.to.name+' '+ft+' ft'+(d>0?' ▶':''):r.to.name+(r.to.crash?' crashed!':r.to.w>5?' '+r.to.w+' ft':'');
    if(!far){x.fillStyle='#0006';x.beginPath();x.ellipse(px,gy+2,s*.85,4,0,0,7);x.fill();ghost(r,px,gy,s,r.to.h*s*.7)}
-   tags.push([label,px,Math.max(150,gy-s*1.62-r.to.h*s*.7)-(near.length-1-i)*24,r.to.crash,badgeOf(r)])})}
+   tags.push([label,px,Math.max(150,gy-s*1.62-r.to.h*s*.7)-(near.length-1-i)*31,r.to.crash,badgeOf(r)])})}
  // name tags go on top of everything
  function drawTags(){if(msg){x.fillStyle='#ffd24a';x.textAlign='center';x.font='700 16px system-ui';x.fillText(msg,W/2,MY(.36))}
-  for(let[label,px,y,down,bd]of tags){const own=bd==='OWNER',cc=bd==='Content creator';if(bd)label=(own?'👑 OWNER · ':cc?'🎥 Creator · ':'★ '+bd+' ')+label;x.font=own?'800 15px system-ui':'700 13px system-ui';x.textAlign='center';const t=own?15:11,w=x.measureText(label).width+(own?24:16),cx=Math.max(w/2+6,Math.min(W-w/2-6,px));if(own)y-=9;
+  for(let[label,px,y,down,bd]of tags){const own=bd==='OWNER',cc=bd==='Content creator';if(bd)label=(own?'👑 OWNER · ':cc?'🎥 Creator · ':'★ '+bd+' ')+label;x.font=own?'800 15px system-ui':'700 13px system-ui';x.textAlign='center';const t=own?15:11,w=x.measureText(label).width+(own?24:16),cx=Math.max(w/2+6,Math.min(W-w/2-6,px));
    x.fillStyle=own?'#ffd24a':cc?'#e0307a':'#17161dcc';x.beginPath();x.roundRect?x.roundRect(cx-w/2,y-t,w,t*2,t):x.rect(cx-w/2,y-t,w,t*2);x.fill();x.fillStyle=own?'#1d1830':cc?'#fff':down?'#ff8a7a':bd?'#7dff9b':'#7cc4ff';x.fillText(label,cx,y+(own?5:4))}}
  return{tick(dt){try{tick(dt)}catch(e){}},draw:drawAll,tags:drawTags,pos:()=>here?pos():dist,riders:()=>[...riders.values()].filter(r=>r.to.sid).map(r=>({sid:r.to.sid,code:r.to.code,name:r.to.name,badge:badgeOf(r)})),gift:g=>here?.gift(g),map:()=>here?riders.get(here.host?.())?.to.m||'':'',hostName:()=>here?riders.get(here.host?.())?.to.name||'':''}})();
 // gifts from the owner. each one is signed with a key only the owner code can unlock, so nobody else can hand out money or badges
