@@ -70,6 +70,9 @@ nav button,nav button#foot{flex:1 1 21%;height:42px;font-size:.75rem;padding:0 4
 html.wide nav{flex-wrap:nowrap;gap:6px;padding:6px 8px;align-items:flex-end}html.wide nav button,html.wide nav button#foot{flex:1 1 0;min-width:0;align-self:flex-end}
 html.wide nav button[data-k=lean]{order:-2;flex:1.3 1 0;height:60px}html.wide nav button[data-k=brake]{order:-1;flex:1.5 1 0}html.wide nav button[data-k=gas]{order:1;flex:2 1 0}
 html.wide #modes{padding:0;flex:1.6}html.wide #modes button{height:32px;padding:0}html.wide #tricks{left:auto;width:150px}
+#lightBox{position:fixed;right:10px;display:flex;align-items:center;gap:4px;padding:4px;border-radius:13px;background:#17161dd9;border:2px solid #4a4860}#lightBox span{padding:0 5px 0 6px;font-weight:700;font-size:.78rem}
+#lightBox.locked{opacity:.75}#lightBox.locked #lightOff{background:#3a3848!important;color:#b9b8c6!important}#parts .podPic{float:right;width:96px;height:62px;margin:-2px 0 0 8px}
+#lightBox button{flex:none;width:46px;height:36px;padding:0;border-radius:9px;font-size:.8rem;background:#3a3848;color:#b9b8c6;touch-action:manipulation}#lightBox.on{border-color:#ffd24a}#lightBox.on #lightOn{background:#ffd24a;color:#1d1830}#lightBox:not(.on) #lightOff{background:#b93a32;color:#fff}
 #party{padding:6px 10px 0}#partyIn,#partyOn{display:flex;gap:6px;align-items:center;height:36px}#partyIn[hidden],#partyOn[hidden],#catchUp[hidden],#giveOpen[hidden]{display:none}
 #party input{flex:1.5 1 0;min-width:0;height:36px;box-sizing:border-box;padding:0 10px;border:2px solid #7cc4ff;border-radius:10px;background:#24232c;color:#fff;font:700 16px system-ui;user-select:text;-webkit-user-select:text}#party input::placeholder{color:#b9bccb;font-size:14px}
 #party button{flex:1 1 0;min-width:0;height:36px;padding:0 4px;border-radius:10px;font-size:.8rem;white-space:nowrap;touch-action:manipulation}#joinGo{background:#2b5bd8!important}#joinPublic{background:#1f8a4c}
@@ -91,6 +94,7 @@ html.side{padding:0}html.side body{position:fixed;left:0;top:0;transform-origin:
 <header><button id="open">Bikes</button><button id="openMods">Mods</button><button id="openRider">Rider</button><button id="turn">🔄 Sideways</button><button id="openAdmin" hidden>👑 Owner</button></header>
 <div id="news" hidden><span id="newsText"></span><button id="newsClose" aria-label="Close announcement">✕</button></div>
 <canvas id="c" aria-label="Road"></canvas>
+<div id="lightBox" role="group" aria-label="Headlight"><span>💡 Light</span><button id="lightOff">OFF</button><button id="lightOn">ON</button></div>
 <div id="modes" hidden><button data-mode="eco">Eco</button><button data-mode="daily">Daily</button><button data-mode="sport">Sport</button></div>
 <nav><button data-k="lean">Wheelie</button><button data-k="hand">One hand</button><button data-k="seat">Seat stand</button><button id="foot" aria-expanded="false">Foot tricks</button><button data-k="brake">Brake</button><button data-k="gas">Gas</button></nav>
 <div id="tricks" hidden><button data-k="bhand">Brake hand</button><button data-k="nohand">No hands</button><button data-k="knee">Knee knocker</button></div>
@@ -143,16 +147,16 @@ window.claude=(()=>{
   function follow(p,c,first){peer=p;link=c;role='guest';hostId=c.peer;myId=p.id;heard=Date.now();all.clear();take(first);
    c.on('data',m=>{if(link!==c)return;heard=Date.now();if(m?.t==='bye')again();else if(m?.t==='gift')giftFn?.(m.g);else take(m)});c.on('close',()=>{if(link===c)again()});
    if(mine){all.set(myId,mine);c.send({t:'me',s:mine})}
-   timer=setInterval(()=>{if(Date.now()-heard>6000)again();else if(link)link.send({t:'on'})},1500)}
-  function take(m){if(!m||typeof m!=='object')return;if(Array.isArray(m.u))for(const q of m.u.slice(0,MAX+1))if(Array.isArray(q)&&typeof q[0]==='string'&&q[0]!==myId&&okState(q[1]))all.set(q[0],q[1]);
+   timer=setInterval(()=>{if(Date.now()-heard>6000)again();else if(link)link.send(mine?{t:'me',s:mine}:{t:'on'})},1500)}
+  function take(m){if(!m||typeof m!=='object')return;if(Array.isArray(m.u))for(const q of m.u.slice(0,MAX+1))if(Array.isArray(q)&&typeof q[0]==='string'&&q[0]!==myId&&okState(q[1])&&JSON.stringify(all.get(q[0]))!==JSON.stringify(q[1]))all.set(q[0],q[1]);
    if(Array.isArray(m.ids))for(const k of all.keys())if(k!==myId&&!m.ids.includes(k))all.delete(k);tell()}
   function host(p,n){peer=p;role='host';num=n;hostId=p.id;myId=p.id;all.clear();if(mine)all.set(myId,mine);tell();
    p.on('connection',c=>c.on('open',()=>{if(peer!==p)return c.close();if(guests.size>=MAX-1){c.send({t:'full'});setTimeout(()=>c.close(),500);return}
     let last=0;c.seen=Date.now();guests.set(c.peer,c);c.send({t:'hi',u:[...all],ids:[...all.keys()]});
-    let lastGift=0;c.on('data',m=>{c.seen=Date.now();if(m?.t==='gift'){if(c.seen-lastGift<100||!okState(m.g))return;lastGift=c.seen;for(const g of guests.values())if(g.open)g.send({t:'gift',g:m.g});giftFn?.(m.g);return}if(m?.t==='me'&&c.seen-last>25&&okState(m.s)){last=c.seen;all.set(c.peer,m.s);dirty.add(c.peer);tell()}});
+    let lastGift=0;c.on('data',m=>{c.seen=Date.now();if(m?.t==='gift'){if(c.seen-lastGift<100||!okState(m.g))return;lastGift=c.seen;for(const g of guests.values())if(g.open)g.send({t:'gift',g:m.g});giftFn?.(m.g);return}if(m?.t==='me'&&c.seen-last>25&&okState(m.s)){if(JSON.stringify(all.get(c.peer))===JSON.stringify(m.s))return;last=c.seen;all.set(c.peer,m.s);dirty.add(c.peer);tell()}});
     const gone=()=>{if(guests.get(c.peer)===c){guests.delete(c.peer);all.delete(c.peer);lastIds=0;tell()}};c.on('close',gone);c.on('error',gone);c.gone=gone}));
    p.on('disconnected',()=>{if(peer===p&&!left)setTimeout(()=>{if(peer===p&&!p.destroyed&&p.disconnected)p.reconnect()},1500)});
-   let tick=0;timer=setInterval(()=>{const now=Date.now(),u=[...dirty].filter(k=>all.has(k)).map(k=>[k,all.get(k)]),ids=now-lastIds>1000;dirty.clear();
+   let tick=0;timer=setInterval(()=>{const now=Date.now(),ids=now-lastIds>1000,u=(ids?[...all.keys()]:[...dirty].filter(k=>all.has(k))).map(k=>[k,all.get(k)]);dirty.clear();
     if(u.length||ids){const m={t:'s',u};if(ids){m.ids=[...all.keys()];lastIds=now}for(const g of guests.values())if(g.open&&light(g))g.send(m)}
     for(const g of[...guests.values()])if(now-g.seen>7000){g.gone();g.close()}
     // two hosts can pop up at the same moment: the later one joins the earlier one
@@ -217,8 +221,12 @@ const PARTS=[
  {id:'ebmx',price:50,slot:'batt',name:'EBMX battery',mph:3,tq:.04},
  {id:'ctl',price:150,slot:'ctl',name:'Upgraded EBMX controller',mph:10,tq:.08},
  {id:'bac',price:250,slot:'ctl',name:'BAC controller'},
+ {id:'motor',price:500,slot:'motor',name:'EBMX motor',mph:20,tq:.1},
  {id:'ub',price:100,slot:'lever',name:'Ultra Bumble brake',mph:0,tq:0},
- {id:'foot',price:50,slot:'brake',name:'Foot brake',mph:0,tq:0}];
+ {id:'foot',price:50,slot:'brake',name:'Foot brake',mph:0,tq:0},
+ {id:'pod',price:200,slot:'light',name:'Baja white',mph:0,tq:0},
+ {id:'podY',price:200,slot:'light',name:'Baja yellow',mph:0,tq:0},
+ {id:'rock',price:250,slot:'rock',name:'Rock light',mph:0,tq:0}];
 let mods={};try{mods=JSON.parse(localStorage.getItem('mods'))||{}}catch(e){}
 let money=0,owned={},paid=0,boosted=false,scraped=false,scrapeT=0,dragT=0,fdt=0,pop=0,popText='';
 try{money=+localStorage.getItem('money')||0;owned=JSON.parse(localStorage.getItem('owned'))||{}}catch(e){}
@@ -403,7 +411,54 @@ function drawStarter(){
  dot(397,62,11,K);dot(397,62,4,'#444');
  x.restore();
 }
-function drawBike(){
+// headlight: where it sits on each bike, the glass, and the beam
+const LAMP={'Ultra Bumble':[1.03,-.735,.3],'LBX':[.985,-.665,.3],'Starter':[1.02,-.765,.34]};
+let light=false;try{light=localStorage.getItem('light')==='1'}catch(e){}
+let ghostPod=null,ghostRock=null;
+// which light is on this bike: 'pod' is white, 'podY' is yellow
+const hasPod=()=>{if(ghostPod!==null)return ghostPod;const k=(mods[paint.name]||{}).light;return k&&(owned[paint.name]||{})[k]?k:''},hasLight=()=>hasPod()||(paint===BIKES[0]?'stock':''),hasRock=()=>ghostRock!==null?ghostRock:(mods[paint.name]||{}).rock==='rock'&&!!(owned[paint.name]||{}).rock,anyLight=()=>!!hasLight()||hasRock(),lit=()=>light&&anyLight();
+const STOCK=[1.045,-.602],GLOW={stock:['255,255,255','244,248,255','236,243,255','230,240,255'],pod:['255,255,255','244,248,255','236,243,255','230,240,255'],podY:['255,244,170','255,214,40','255,200,20','255,190,0']};
+function slab(a,b,w,h2,q,col,edge,lw){x.beginPath();x.moveTo(a+q,b);x.arcTo(a+w,b,a+w,b+h2,q);x.arcTo(a+w,b+h2,a,b+h2,q);x.arcTo(a,b+h2,a,b,q);x.arcTo(a,b,a+w,b,q);x.closePath();x.fillStyle=col;x.fill();if(edge){x.strokeStyle=edge;x.lineWidth=lw;x.stroke()}}
+// a black two-lens LED light, drawn about 2 wide and 1.2 tall around its middle
+function drawPod(on,yel){
+ x.lineCap=x.lineJoin='round';line([[-.95,.1],[-.9,.78],[.5,.82],[.72,.6]],.13,'#8d929c');line([[-.95,.1],[-.9,.74],[.5,.78]],.04,'#dfe3ea');
+ slab(-1.17,-.56,1.9,1.16,.2,'#08080a');for(let i=0;i<4;i++)line([[-1.13,-.34+i*.22],[-1,-.34+i*.22]],.05,'#3a3c44');
+ slab(-.98,-.62,1.98,1.24,.2,grad(-.62,.62,['#34363d','#17181c','#0d0e11']),'#4b4e57',.035);
+ slab(-.8,-.43,1.62,.86,.4,on?(yel?'#ffe569':'#f4f8ff'):yel?'#7a5a08':'#2b2e36','#a9afba',.045);
+ {const g=x.createRadialGradient(-.38,0,.03,-.38,0,.36);(yel?on?['#fffbe0','#ffe04a','#ffb800']:['#ffe98a','#d9a514','#7d5a06']:on?['#ffffff','#f3f7ff','#cfdcf2']:['#f4f6fa','#8c95a4','#4a505c']).forEach((k,i)=>g.addColorStop(i/2,k));x.fillStyle=g;x.beginPath();x.arc(-.38,0,.35,0,7);x.fill()}
+ for(let i=0;i<8;i++){const t=i*.785;line([[-.38+Math.cos(t)*.12,Math.sin(t)*.12],[-.38+Math.cos(t)*.33,Math.sin(t)*.33]],.02,on?'#ffffffaa':'#ffffff55')}
+ slab(-.46,-.08,.16,.16,.03,on?'#ffffff':'#e8c34a');
+ slab(.06,-.34,.68,.68,.3,yel?on?'#ffcf24':'#b98a0e':on?'#e3ebf8':'#7d8694');x.save();x.beginPath();x.arc(.4,0,.34,0,7);x.clip();for(let i=0;i<6;i++)box(.08+i*.115,-.4,.055,.8,yel?on?'#fff3a6':'#f2cf52':on?'#ffffff':'#d9dfe8');x.restore();slab(.33,-.07,.14,.14,.03,on?'#ffffff':'#e8c34a');
+ for(const[a,b]of[[-.84,-.5],[.86,-.5],[-.84,.5],[.86,.5]]){dot(a,b,.085,'#b9bec8');dot(a,b,.038,'#23252b')}}
+function drawLens(on){
+ if(on&&paint===BIKES[0]){const P=(a,b)=>[(a-128)/420,(b-493)/420];x.save();poly([P(541,234),P(566,224),P(571,249),P(557,256)],'#dfe8ff');for(const n of[0,8,16])line([P(546,235+n*.9),P(565,227.5+n*.9)],.011,'#ffffff');
+  const g=x.createRadialGradient(...STOCK,0,...STOCK,.12);g.addColorStop(0,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(230,240,255,0)');x.globalCompositeOperation='lighter';x.fillStyle=g;x.beginPath();x.arc(...STOCK,.12,0,7);x.fill();x.restore()}
+ if(!hasPod())return;const[a,b,t]=LAMP[paint.name];x.save();x.translate(a-.025,b);x.rotate(t*.2);x.scale(.056,.056);
+ // from the side: the finned body, with just a sliver of the front showing
+ x.lineCap=x.lineJoin='round';line([[-.35,.1],[-.3,.86],[-.95,.98]],.17,'#9aa0aa');dot(-.35,.1,.13,'#c9ced6');
+ slab(-.95,-.5,1.1,1.02,.16,grad(-.5,.52,['#3a3c44','#1b1c21','#0c0d10']));for(let i=0;i<4;i++)line([[-.84,-.3+i*.2],[-.34,-.3+i*.2]],.07,'#4b4e57');
+ slab(.02,-.64,.42,1.28,.14,'#17181c','#5a5e68',.05);slab(.2,-.47,.25,.94,.12,hasPod()==='podY'?on?'#ffe24d':'#e0ac1c':on?'#ffffff':'#98a2b2','#c5cad3',.04);line([[.22,0],[.43,0]],.06,on?'#fff':'#5b6270');x.restore()}
+function podPic(cv,k){const d=devicePixelRatio||1,w=cv.clientWidth,g=cv.clientHeight,old=x;if(!w)return;cv.width=w*d;cv.height=g*d;x=cv.getContext('2d');const s=g*d/1.75;x.translate(w*d/2+s*.08,g*d*.46);x.scale(s,s);try{if(k==='rock')drawRockPic(lit()&&hasRock());else drawPod(lit()&&hasPod()===k,k==='podY')}finally{x=old}}
+// rock light: hidden up under the back fender, so only its glow shows
+const ROCKS={'Ultra Bumble':[.14,-.5],'LBX':[.19,-.51],'Starter':[.11,-.5]};
+const rockSpots=()=>broken[paint.name]?[]:[ROCKS[paint.name]];
+function rockGlow(){x.save();x.globalCompositeOperation='lighter';for(const[a,b]of rockSpots()){const w=a>.6?1.26:0,ang=Math.atan2(-b,w-a)-Math.PI/2;x.save();x.translate(a,b+.02);x.rotate(ang);
+  // soft round light with no edges: stronger by the fender, fading out down the tire
+  for(const[y,wd,ht,k]of[[.12,.3,.26,.34],[.3,.44,.5,.24]]){x.save();x.translate(0,y);x.scale(wd,ht);const g=x.createRadialGradient(0,-.25,0,0,0,1);g.addColorStop(0,'rgba(245,249,255,'+k+')');g.addColorStop(.5,'rgba(238,244,255,'+k*.45+')');g.addColorStop(1,'rgba(230,240,255,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,1,0,7);x.fill();x.restore()}
+  x.restore()}x.restore()}
+function rockPool(G,S){const ba=W/2-S*(.6*Math.cos(th)-.5*Math.sin(th)),up=Math.max(0,1-alt);for(const[cx,k]of[[ba,broken[paint.name]?0:up]]){if(k<=0)continue;x.save();x.beginPath();x.rect(0,G,W,H-G);x.clip();x.globalCompositeOperation='lighter';x.translate(cx,G+4);x.scale(1,.17);const g=x.createRadialGradient(0,0,0,0,0,S*.5);g.addColorStop(0,'rgba(240,246,255,'+.26*k+')');g.addColorStop(1,'rgba(230,240,255,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,S*.5,0,7);x.fill();x.restore()}}
+// the shop picture: a little round light in a black housing
+function drawRockPic(on){x.lineCap=x.lineJoin='round';slab(-1.05,-.5,2.1,1.1,.28,grad(-.5,.6,['#3a3c44','#17181c','#0c0d10']),'#565a64',.05);for(const a of[-.84,.84]){dot(a,.05,.13,'#c2c7d0');dot(a,.05,.055,'#23252b')}
+ dot(0,.03,.56,'#08080a');const g=x.createRadialGradient(-.12,-.12,.04,0,.03,.5);(on?['#ffffff','#f6f9ff','#d3e0f5']:['#f4f6fa','#98a1b0','#565c68']).forEach((k,i)=>g.addColorStop(i/2,k));x.fillStyle=g;x.beginPath();x.arc(0,.03,.48,0,7);x.fill();for(const[a,b]of[[-.15,-.1],[.15,-.1],[-.15,.18],[.15,.18]])slab(a-.08,b-.08,.16,.16,.03,on?'#ffffff':'#e8c34a')}
+function drawBeam(){if(hasRock())rockGlow();headBeam()}
+function drawPool(G,S){if(hasRock())rockPool(G,S);headPool(G,S)}
+function headBeam(){const q=GLOW[hasLight()];if(!q)return;const[a,b]=hasPod()?LAMP[paint.name]:STOCK;x.save();x.globalCompositeOperation='lighter';x.translate(a,b);x.rotate(.13);
+ for(const[len,w,k]of[[3.2,.95,.34],[2.4,.5,.4]]){const g=x.createLinearGradient(0,0,len,0);g.addColorStop(0,'rgba('+q[1]+','+k+')');g.addColorStop(.35,'rgba('+q[2]+','+k*.5+')');g.addColorStop(1,'rgba('+q[3]+',0)');x.fillStyle=g;x.beginPath();x.moveTo(0,-.022);x.lineTo(len,-w*.55);x.lineTo(len,w);x.lineTo(0,.022);x.fill()}
+ const g=x.createRadialGradient(0,0,0,0,0,.17);g.addColorStop(0,'rgba('+q[0]+',.9)');g.addColorStop(.25,'rgba('+q[1]+',.45)');g.addColorStop(1,'rgba('+q[3]+',0)');x.fillStyle=g;x.beginPath();x.arc(0,0,.17,0,7);x.fill();x.restore();drawLens(true)}
+// the bright patch on the road, gone once the front is up
+function headPool(G,S){const q=GLOW[hasLight()];if(!q)return;const k=Math.max(0,1-th/.45)*Math.max(0,1-alt);if(!k)return;const cx=W/2+S*1.15,cy=G+(H-G)*.2;x.save();x.beginPath();x.rect(0,G,W,H-G);x.clip();x.globalCompositeOperation='lighter';x.translate(cx,cy);x.scale(1,.2);const r=S*.95,g=x.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'rgba('+q[1]+','+.5*k+')');g.addColorStop(1,'rgba('+q[3]+',0)');x.fillStyle=g;x.beginPath();x.arc(0,0,r,0,7);x.fill();x.restore()}
+function drawBike(){paintBike();drawLens(false);}
+function paintBike(){
  if(paint.starter){drawStarter();return}
  if(paint.lbx){drawLbx();return}
  wheel(0,.3);wheel(1.26,.3);
@@ -628,11 +683,11 @@ function paintAll(){
  const wide=W>H*1.6,G0=H*(wide?.86:.78),S=Math.min(W/2.03,H/(wide?2.25:2.6));
  const lift=S*(alt<.6?alt:.6+(alt-.6)*.4),cam=Math.max(0,lift-S*.62)*.9,G=G0+cam;
  x.save();x.translate(0,cam);if(cam>0)box(0,-cam,W,cam+1,{garage:'#17171b',beach:'#2a1b52',city:'#060a1c',dirt:'#1c3a63',park:'#1f3478'}[curMap()]);scene(G0,S);x.restore();if(curMap()!=='garage'){const q=Math.min(130,G0*.45);x.fillStyle=grad(0,q,['#0a0c1ab0','#0a0c1a00']);x.fillRect(0,0,W,q)}
- party.draw(G,S);drawRamps(G,S);
+ party.draw(G,S);drawRamps(G,S);if(lit())drawPool(G,S);
  x.fillStyle='#0005';x.beginPath();x.ellipse(W/2,G+4,S*.9,7,0,0,7);x.fill();
  x.save();x.beginPath();x.rect(0,0,W,G);x.clip();x.translate(W/2-S*(.6*Math.cos(th)-.5*Math.sin(th)),G-lift-.26*S);x.scale(S,S);x.rotate(-th);
  drawBike();
- const{touch,hx,hy}=drawRider();
+ const{touch,hx,hy}=drawRider();if(lit())drawBeam();
  dragT=touch?dragT+fdt:0;if(dragT>3)boosted=true;
  x.restore();
  if(touch){const hxw=W/2-S*(.6*Math.cos(th)-.5*Math.sin(th))+S*(touch[0]*Math.cos(th)+(touch[1]+sus)*Math.sin(th));
@@ -683,10 +738,10 @@ function showShop(){Object.keys(keys).forEach(k=>keys[k]=0);document.querySelect
  const mine=mods[paint.name]||{};
  const have=owned[paint.name]||{},wallet=document.createElement('div');wallet.id='wallet';wallet.textContent='Money '+cash(money)+'. Earn $10 every 150 ft of wheelie.';parts.append(wallet);
  PARTS.forEach(q=>{const b=document.createElement('button'),sm=document.createElement('small'),got=!!have[q.id],on=got&&mine[q.slot]===q.id,short=!got&&money<q.price;
-  const sec=q.slot==='lever'?'brake':q.slot;
-  if(!parts.querySelector('[data-sec='+sec+']')){const h=document.createElement('h2');h.dataset.sec=sec;h.textContent={batt:'Batteries',ctl:'Controllers',brake:'Brakes'}[sec];parts.append(h)}
+  const sec=q.slot==='lever'?'brake':q.slot==='rock'?'light':q.slot;
+  if(!parts.querySelector('[data-sec='+sec+']')){const h=document.createElement('h2');h.dataset.sec=sec;h.textContent={batt:'Batteries',ctl:'Controllers',motor:'Motors',brake:'Brakes',light:'Lights'}[sec];parts.append(h)}
   b.className=on?'sel':'';b.append((on?'✓ ':'')+q.name+(got?'':', '+cash(q.price)));
-  sm.textContent=(q.id==='ub'?'Much stronger hand brake than stock. ':q.id==='foot'?'Unlocks the foot tricks and lets you brake with your foot. ':q.id==='bac'?'Tunable: up to +30 mph, or lots of torque at -5 mph. ':'+'+q.mph+' mph and a bit more torque. ')+(on?'Installed, tap to remove.':got?'Owned, tap to install.':short?'You need '+cash(Math.round((q.price-money)*100)/100)+' more.':'Tap to buy and install.');b.append(sm);
+  sm.textContent=(q.id==='rock'?'A hidden light that glows over the back wheel. Uses the same switch. ':q.id==='pod'?'Super bright headlight with an on and off switch. ':q.id==='podY'?'Same light with a yellow lens and a yellow beam. ':q.id==='ub'?'Much stronger hand brake than stock. ':q.id==='foot'?'Unlocks the foot tricks and lets you brake with your foot. ':q.id==='bac'?'Tunable: up to +30 mph, or lots of torque at -5 mph. ':'+'+q.mph+' mph and a bit more torque. ')+(on?'Installed, tap to remove.':got?'Owned, tap to install.':short?'You need '+cash(Math.round((q.price-money)*100)/100)+' more.':'Tap to buy and install.');b.append(sm);if(q.slot==='light'||q.slot==='rock'){const cv=document.createElement('canvas');cv.className='podPic';b.prepend(cv);setTimeout(()=>podPic(cv,q.id))}
   b.onclick=()=>{if(short)return;if(!got){money=Math.round((money-q.price)*100)/100;owned[paint.name]={...have,[q.id]:true}}
    mods[paint.name]={...mine,[q.slot]:on?null:q.id};save();reset();showShop()};parts.append(b);
   if(q.id==='bac'&&on){const box=document.createElement('div'),lab=document.createElement('div'),r=document.createElement('input');box.id='tune';
@@ -804,7 +859,7 @@ const party=(()=>{
  // everything another player sends is checked before it's drawn
  function clean(q){const bike=BIKES[q.b]||BIKES[2],c={},f={};for(const k in PAINT_PARTS)if(hex(q.c?.[k]))c[k]=q.c[k];
   for(const k in GEAR)if(hex(q.f?.[k]))f[k]=q.f[k];for(const k in STYLES){const[key,,list]=STYLES[k];if(Object.hasOwn(list,q.f?.[key]))f[key]=q.f[key]}
-  return{x:num(q.p,-1e9,1e9),v:num(q.v,0,60),th:num(q.t,0,2.8),sus:num(q.s,-.06,.13),k:num(q.k,0,255)|0,crash:q.x?1:0,broken:!!q.br,w:num(q.w,0,1e7),h:num(q.h,0,4),sid:typeof q.sid==='string'?q.sid.slice(0,12):'',code:/^[A-Z0-9]{6}$/.test(q.pc)?q.pc:'',m:Object.hasOwn(MAPS,q.m)?q.m:'',bike,c,f,
+  return{x:num(q.p,-1e9,1e9),v:num(q.v,0,90),th:num(q.t,0,2.8),sus:num(q.s,-.06,.13),k:num(q.k,0,255)|0,crash:q.x?1:0,broken:!!q.br,w:num(q.w,0,1e7),h:num(q.h,0,4),li:!!q.li,pd:num(q.pd,0,2)|0,rk:!!q.rk,sid:typeof q.sid==='string'?q.sid.slice(0,12):'',code:/^[A-Z0-9]{6}$/.test(q.pc)?q.pc:'',m:Object.hasOwn(MAPS,q.m)?q.m:'',bike,c,f,
    name:A[num(q.n?.[0],0,15)|0]+' '+B[num(q.n?.[1],0,15)|0]}}
  const TK=['lean','hand','bhand','nohand','knee','seat','brake'];
  function hear({peers}){const seen=new Set();
@@ -835,13 +890,13 @@ const party=(()=>{
    for(const[s,to]of[[r.arm1,on('hand')||on('nohand')?1:0],[r.arm2,on('bhand')||on('nohand')?1:0]])for(let i=0;i<4;i++){s.v+=((to-s.u)*75-s.v*6.5)*dt/4;s.u+=s.v*dt/4}}
   const n=nearest(),far=!!n&&Math.abs(n.x-pos())>40;if(catchUp.hidden===far)catchUp.hidden=!far;
   if(now-lastSend<70)return;const R=(n,d)=>Math.round(n*d)/d;
-  const s={p:R(pos(),100),v:garage.hidden&&shop.hidden&&admin.hidden&&riderPage.hidden?R(v,10):0,t:R(th,100),s:R(sus,100),k:TK.reduce((m,n,i)=>m|(keys[n]?1<<i:0),0),x:crash>0?1:0,br:broken[paint.name]?1:0,w:Math.round(wheelie*3.281),b:BIKES.indexOf(paint),c:colors[paint.name]||{},f:fit,n:me(),h:R(alt,100),m:place,sid:gifts.sid,pc:myCode,bg:gifts.tag()||0},j=JSON.stringify(s);
+  const s={p:R(pos(),100),v:garage.hidden&&shop.hidden&&admin.hidden&&riderPage.hidden?R(v,10):0,t:R(th,100),s:R(sus,100),k:TK.reduce((m,n,i)=>m|(keys[n]?1<<i:0),0),x:crash>0?1:0,br:broken[paint.name]?1:0,w:Math.round(wheelie*3.281),b:BIKES.indexOf(paint),c:colors[paint.name]||{},f:fit,n:me(),h:R(alt,100),li:lit()?1:0,pd:['','pod','podY'].indexOf(hasPod()),rk:hasRock()?1:0,m:place,sid:gifts.sid,pc:myCode,bg:gifts.tag()||0},j=JSON.stringify(s);
   if(j===sent)return;sent=j;lastSend=now;here.presence(s).catch(()=>{})}
  // borrow the bike and rider drawing for someone else, then put everything back
  function ghost(r,px,gy,s,up){const t=r.to,mine=[paint,th,sus,dist,crash,broken,colors,fit,ss,kk,arm1,arm2],mk={...keys};
-  x.save();try{paint=t.bike;th=r.th;sus=t.sus;dist=r.x;crash=t.crash;broken=t.broken?{[paint.name]:true}:{};colors={[paint.name]:t.c};fit=t.f;ss=r.ss;kk=r.kk;arm1=r.arm1;arm2=r.arm2;TK.forEach((n,i)=>keys[n]=!!(t.k&1<<i));
-   x.beginPath();x.rect(0,0,W,gy);x.clip();x.translate(px-s*(.6*Math.cos(th)-.5*Math.sin(th)),gy-up-.26*s);x.scale(s,s);x.rotate(-th);drawBike();drawRider()}catch(e){}
-  finally{x.restore();[paint,th,sus,dist,crash,broken,colors,fit,ss,kk,arm1,arm2]=mine;for(const n of TK)keys[n]=mk[n]}}
+  x.save();try{paint=t.bike;th=r.th;sus=t.sus;dist=r.x;crash=t.crash;broken=t.broken?{[paint.name]:true}:{};colors={[paint.name]:t.c};fit=t.f;ghostPod=['','pod','podY'][t.pd];ghostRock=t.rk;ss=r.ss;kk=r.kk;arm1=r.arm1;arm2=r.arm2;TK.forEach((n,i)=>keys[n]=!!(t.k&1<<i));
+   x.beginPath();x.rect(0,0,W,gy);x.clip();x.translate(px-s*(.6*Math.cos(th)-.5*Math.sin(th)),gy-up-.26*s);x.scale(s,s);x.rotate(-th);drawBike();drawRider();if(t.li&&anyLight())drawBeam()}catch(e){}
+  finally{ghostPod=ghostRock=null;x.restore();[paint,th,sus,dist,crash,broken,colors,fit,ss,kk,arm1,arm2]=mine;for(const n of TK)keys[n]=mk[n]}}
  let tags=[];
  function drawAll(G,S){tags=[];if(!here||!riders.size)return;const h=S*.3,s=S*.6,gy=G-h*.45;
   x.fillStyle=MAPS[curMap()].lane;x.fillRect(0,G-h,W,h);x.fillStyle='#ffffff30';x.fillRect(0,G-h,W,2);x.fillStyle='#e8d8a088';for(let i=-1;i<W/S+2;i++)x.fillRect(i*S-(dist*S*.6)%S,G-5,S*.45,2);
@@ -891,6 +946,11 @@ const gifts=(()=>{
  for(const n of[...BADGES,'none']){const b=document.createElement('button');b.textContent=n==='none'?'No badge':n==='Content creator'?'🎥 Content creator':n;b.onclick=()=>send(0,n);$('giveBadge').append(b)}
  $('giveOther').onclick=()=>{const n=Math.floor(+$('giveAmount').value);if(!(n>0&&n<=1e6)){note('Type an amount from 1 to 1,000,000.');return}send(n,'')};
  return{sid,unlock,hear,real,fresh,signed:()=>!!key,tag:()=>key?ownerTag:mine,badge:()=>mine?mine[0]:'',refresh:()=>{$('giveOpen').hidden=!owner;if(!sheet.hidden)draw()},cert:()=>mine}})();
+// the light switch sits in the bottom right corner of the road
+const lightBox=$('lightBox');
+function setLight(on){light=on;lightBox.classList.toggle('on',on);$('lightOn').setAttribute('aria-pressed',on);$('lightOff').setAttribute('aria-pressed',!on);try{localStorage.setItem('light',on?'1':'0')}catch(e){}}
+let lightNote=0;$('lightOn').onclick=()=>{if(!anyLight()){lightNote=performance.now()+2500;return}setLight(true)};$('lightOff').onclick=()=>setLight(false);setLight(light);
+function placeLight(){const turned=document.documentElement.classList.contains('side'),b=(turned?document.body.clientHeight-c.offsetTop-c.clientHeight:innerHeight-c.getBoundingClientRect().bottom)+8+'px';if(lightBox.style.bottom!==b)lightBox.style.bottom=b;const own=anyLight(),on=lit();if(lightBox.classList.contains('locked')===own)lightBox.classList.toggle('locked',!own);if(lightBox.classList.contains('on')!==on)lightBox.classList.toggle('on',on);const t=own?'💡 Light':'🔒 Light',q=lightBox.firstElementChild;if(q.textContent!==t)q.textContent=t}
 // keep the picture sharp when the bars above it change size
 if(window.ResizeObserver)new ResizeObserver(()=>{if(Math.max(80,c.clientWidth)!==W||Math.max(80,c.clientHeight)!==H)size()}).observe(c);
 // sound effects: everything is made live with Web Audio, no sound files
@@ -1018,7 +1078,7 @@ const cloud=(()=>{
  (async()=>{try{const[u,d]=await Promise.all([window.claude?.use?.('user'),window.claude?.use?.('db')]),id=await u?.id?.();if(!id||!d)return;
   ref=d.doc('data/users/'+id+'/save');ref.onSnapshot(onCloud,()=>{off=true})}catch(e){}})();
  return{status:()=>ref&&loaded&&!off?'Progress saves to your account.':'Progress saves on this device.'}})();
-function frame(t){syncModes();syncFoot();const dt=Math.min((t-last)/1000,.05);last=t;fdt=dt;if(garage.hidden&&shop.hidden&&admin.hidden&&riderPage.hidden)step(dt);party.tick(dt);draw();sound.tick();if(t<lockNote){x.fillStyle='#ffd24a';x.textAlign='center';x.font='700 16px system-ui';x.fillText('Put the foot brake on in Mods to unlock',W/2,H*.42)}requestAnimationFrame(frame)}
+function frame(t){syncModes();placeLight();syncFoot();const dt=Math.min((t-last)/1000,.05);last=t;fdt=dt;if(garage.hidden&&shop.hidden&&admin.hidden&&riderPage.hidden)step(dt);party.tick(dt);draw();sound.tick();if(t<lightNote&&!anyLight()){x.fillStyle='#ffd24a';x.textAlign='center';x.font='700 16px system-ui';x.fillText('Get a light in Mods first',W/2,H*.42)}if(t<lockNote){x.fillStyle='#ffd24a';x.textAlign='center';x.font='700 16px system-ui';x.fillText('Put the foot brake on in Mods to unlock',W/2,H*.42)}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 // save code: a copy of everything a player has, for a new phone or if the browser clears its storage
 (()=>{const box=$('saveBox'),say=t=>$('saveMsg').textContent=t,obj=q=>q&&typeof q==='object'&&!Array.isArray(q)?q:{},num=q=>Number.isFinite(+q)?Math.max(0,Math.min(1e12,+q)):0,hex=q=>typeof q==='string'&&/^#[0-9a-f]{6}$/i.test(q);
