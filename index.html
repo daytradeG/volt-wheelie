@@ -31,7 +31,7 @@ header{display:flex;gap:8px}header button{height:44px}
 #wallet{margin-top:10px;padding:10px;border-radius:12px;background:#1f5b39;font-weight:700;text-align:center}
 #tune{margin-top:8px;padding:12px;border-radius:12px;background:#17161d;font-weight:700;text-align:center}
 #tune input{width:100%;height:36px;accent-color:#ffd24a;touch-action:pan-y}#parts #tune small{display:flex;justify-content:space-between}
-#parts h2{margin:22px 0 0;padding:6px 12px;border-radius:8px;background:#17161d;border-left:6px solid #ffd24a;font-size:1.15rem}
+#parts h2,#list h2{margin:22px 0 0;padding:6px 12px;border-radius:8px;background:#17161d;border-left:6px solid #ffd24a;font-size:1.15rem}
 #stats{margin-top:10px;padding:10px;border-radius:12px;background:#17161d;font-weight:700;text-align:center}
 #mapBox{margin-top:12px;padding:10px;border-radius:14px;background:#17161d}#mapBox h2{margin:0 0 8px;font-size:1.15rem}#mapNote{margin:8px 0 0;font-size:.85rem;color:#ffd24a}#mapList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#mapList button{height:auto;padding:4px 4px 7px;border:3px solid transparent;font-size:.8rem;touch-action:pan-y}#mapList canvas{display:block;width:100%;height:70px;margin-bottom:5px;border-radius:9px}#mapList button.sel{border-color:#ffd24a;background:#514a2c}
 #picks{display:flex;gap:8px;margin-top:10px}#picks button{height:44px;border:3px solid transparent;touch-action:pan-y}
@@ -203,10 +203,10 @@ window.claude=(()=>{
 <script>
 const c=document.getElementById('c'),keys={};let x=c.getContext('2d'),bt,tip=[-.214,-.58];
 const BIKES=[
- {name:'Ultra Bumble',price:3000,top:36.5,tq:1,frame:['#2b4bd0','#0b1f85','#06104a'],body:['#ffffff','#eef0f3','#bfc3ce'],shine:'#5d7cf0',spoke:'#2fa6a4'},
- {name:'LBX',price:1500,lbx:true,top:22.35,tq:1,spoke:'#d5d8de',rim:'#dff5f2',gx:.035,gy:.105,fx:-.14},
- {name:'Starter',starter:true,top:13.41,tq:.8,spoke:'#c9ccd2',rim:'#17181c',gx:-.073,gy:-.012,fx:-.12},
- {name:'X3',price:1500,x3:true,top:24.585,tq:1,spoke:'#dfe2e8',rim:'#24262c',size:.8,axle:.236,gx:-.17,gy:.146,fx:-.228,sy:.125,fy:-.045,kx:-.1,lim:2.14}];
+ {name:'Ultra Bumble',price:3100,top:36.5,tq:1,frame:['#2b4bd0','#0b1f85','#06104a'],body:['#ffffff','#eef0f3','#bfc3ce'],shine:'#5d7cf0',spoke:'#2fa6a4'},
+ {name:'LBX',price:1600,lbx:true,top:22.35,tq:1,spoke:'#d5d8de',rim:'#dff5f2',gx:.035,gy:.105,fx:-.14},
+ {name:'Starter',starter:true,top:13.41,tq:.8,spoke:'#c9ccd2',rim:'#17181c',size:.7,axle:.207,gx:-.309,gy:.228,fx:-.3,sx:-.17,sy:.18,fy:-.01,kx:-.13,hx:-.07,lim:2.14},
+ {name:'X3',price:1600,x3:true,top:24.585,tq:1,spoke:'#dfe2e8',rim:'#24262c',size:.8,axle:.236,gx:-.17,gy:.146,fx:-.228,sy:.125,fy:-.045,kx:-.1,lim:2.14}];
 let paint=BIKES[0],owner=false;
 // a short code for this player, so the owner can hand them a badge
 let myCode='';try{myCode=localStorage.getItem('code')||''}catch(e){}
@@ -219,16 +219,19 @@ try{const i=localStorage.getItem('bike');paint=BIKES[i===null?2:+i]||BIKES[2]}ca
 let bought={};try{bought=JSON.parse(localStorage.getItem('bought'))||{}}catch(e){}
 const has=b=>!b.price||!!bought[b.name];if(!has(paint))paint=BIKES[2];
 const PARTS=[
- {id:'chi',price:100,slot:'batt',name:'Chi battery',mph:5,tq:.06},
- {id:'ebmx',price:50,slot:'batt',name:'EBMX battery',mph:3,tq:.04},
- {id:'ctl',price:150,slot:'ctl',name:'Upgraded EBMX controller',mph:10,tq:.08},
- {id:'bac',price:250,slot:'ctl',name:'BAC controller'},
- {id:'motor',price:500,slot:'motor',name:'EBMX motor',mph:20,tq:.1},
- {id:'ub',price:100,slot:'lever',name:'Ultra Bumble brake',mph:0,tq:0},
- {id:'foot',price:50,slot:'brake',name:'Foot brake',mph:0,tq:0},
- {id:'pod',price:200,slot:'light',name:'Baja white',mph:0,tq:0},
- {id:'podY',price:200,slot:'light',name:'Baja yellow',mph:0,tq:0},
- {id:'rock',price:250,slot:'rock',name:'Rock light',mph:0,tq:0}];
+ {id:'chi',price:200,slot:'batt',name:'Chi battery',mph:5,tq:.06},
+ {id:'ebmx',price:150,slot:'batt',name:'EBMX battery',mph:3,tq:.04},
+ {id:'ctl',price:250,slot:'ctl',name:'Upgraded EBMX controller',mph:10,tq:.08},
+ {id:'bac',price:350,slot:'ctl',name:'BAC controller'},
+ {id:'motor',price:600,slot:'motor',name:'EBMX motor',mph:20,tq:.1},
+ {id:'sprB',price:250,slot:'spr',name:'Bigger sprocket',mph:-10,tq:.5},
+ {id:'sprS',price:250,slot:'spr',name:'Smaller sprocket',mph:7,tq:-.3},
+ {id:'jump',price:300,slot:'susp',name:'Jump springs',mph:0,tq:0},
+ {id:'ub',price:200,slot:'lever',name:'Ultra Bumble brake',mph:0,tq:0},
+ {id:'foot',price:150,slot:'brake',name:'Foot brake',mph:0,tq:0},
+ {id:'pod',price:300,slot:'light',name:'Baja white',mph:0,tq:0},
+ {id:'podY',price:300,slot:'light',name:'Baja yellow',mph:0,tq:0},
+ {id:'rock',price:350,slot:'rock',name:'Rock light',mph:0,tq:0}];
 let mods={};try{mods=JSON.parse(localStorage.getItem('mods'))||{}}catch(e){}
 let money=0,owned={},paid=0,boosted=false,scraped=false,scrapeT=0,dragT=0,fdt=0,pop=0,popText='';
 try{money=+localStorage.getItem('money')||0;owned=JSON.parse(localStorage.getItem('owned'))||{}}catch(e){}
@@ -331,7 +334,7 @@ function drawLbx(){
  const ay=432-sus*422,f=pc('frame'),pl=pc('plastic'),W1=f?grad(200,450,[shade(f,1.15),shade(f,.75),shade(f,.45)]):x.createPattern(camo,'repeat'),Wh=grad(180,245,pl?[pl,shade(pl,.85)]:['#ffffff','#e4e6ea']),K='#101014',G1=pc('fork')||'#a9c63a',G2='#5f9a22';
  const P=(d,col,st,w)=>{const q=new Path2D(d);x.fillStyle=col;x.fill(q);if(st){x.strokeStyle=st;x.lineWidth=w||2;x.stroke(q)}};
  
- dot(90,ay,38,G2);dot(90,ay,32,'#7d8189');dot(90,ay,9,'#d5d8de');
+ const sk=sprk();dot(90,ay,38*sk,G2);dot(90,ay,38*sk-6,'#7d8189');dot(90,ay,9,'#d5d8de');
  line([[322,305],[262,352]],30,'#17181d');for(let i=0;i<6;i++)line([[307-i*9,304+i*7.6],[325-i*9,328+i*7.6]],4,'#3a3c44');dot(258,354,6,'#888');
  P('M215 225 L290 236 L356 250 L350 262 L296 252 L330 300 L322 308 L262 248Z',W1,'#777',2);
  P('M164 300 L174 306 L213 348 L204 360 L162 326Z','#1c1d21','#08080a');
@@ -352,11 +355,11 @@ function drawLbx(){
  P(`M${t[0]} ${t[1]} L${q[0]} ${q[1]} L${r[0]} ${r[1]} Q200 186 250 200 Q290 212 318 205 Q338 206 330 224 Q306 240 286 242 L230 228 L160 204 L${q[0]} ${q[1]+8}Z`,Wh,'#8a8d95',2);
  P(`M${t[0]} ${t[1]} L${q[0]} ${q[1]} L${r[0]} ${r[1]} L${q[0]} ${q[1]+8}Z`,'#1c1d21','#08080a',2);
  x.restore();
- {const t1=[87,ay-37],t2=[284,388],b2=[292,424],b1=[96,ay+37];
+ {const t1=[90-3*sk,ay-37*sk],t2=[284,388],b2=[292,424],b1=[90+6*sk,ay+37*sk];
  dot(288,406,19,'#7d8189');dot(288,406,7,'#222');
  line([t1,t2],7,G2);line([b2,b1],7,G2);
  x.strokeStyle=G2;x.lineWidth=7;x.beginPath();x.arc(288,406,19,-1.8,1.35);x.stroke();
- x.beginPath();x.arc(90,ay,38,1.4,4.62);x.stroke();
+ x.beginPath();x.arc(90,ay,38*sk,1.4,4.62);x.stroke();
  x.setLineDash([3,6]);x.lineDashOffset=-(dist*60%9);line([t1,t2],3,'#3d6614');line([b2,b1],3,'#3d6614');x.setLineDash([]);x.lineDashOffset=0}
  line([[620,ay],[577,338]],18,'#c9ccd2');line([[615,ay-12],[576,344]],5,'#f4f5f7');
  line([[577,338],[518,222]],21,G1);line([[507,212],[496,188]],21,G1);line([[572,335],[522,236]],4,shade(G1,1.4));line([[530,268],[556,320]],6,K);
@@ -376,8 +379,8 @@ function drawX3(){
  x.save();x.scale(.001,.001);x.translate(-115,-860);
  const P=(d,col,st,w)=>{const q=new Path2D(d);x.fillStyle=col;x.fill(q);if(st){x.strokeStyle=st;x.lineWidth=w||5;x.stroke(q)}},bolt=(a,b,n=9)=>{dot(a,b,n,'#c6cad2');dot(a,b,n*.45,'#2a2c32')};
  // chain and sprocket
- dot(115,ay,98,'#2c2e34');dot(115,ay,84,'#8d929b');dot(115,ay,50,'#34363d');
- for(const[a,b]of[[[130,ay-91],[640,742]],[[140,ay+91],[640,798]]]){line([a,b],15,'#3a3c44');x.setLineDash([9,14]);x.lineDashOffset=-(dist*140%23);line([a,b],7,'#14151a');x.setLineDash([])}x.lineDashOffset=0;
+ const sk=sprk();dot(115,ay,98*sk,'#2c2e34');dot(115,ay,84*sk,'#8d929b');dot(115,ay,50,'#34363d');
+ for(const[a,b]of[[[115+15*sk,ay-91*sk],[640,742]],[[115+25*sk,ay+91*sk],[640,798]]]){line([a,b],15,'#3a3c44');x.setLineDash([9,14]);x.lineDashOffset=-(dist*140%23);line([a,b],7,'#14151a');x.setLineDash([])}x.lineDashOffset=0;
  // swingarm: one piece that swings on its pivot bolt as the back wheel moves up and down
  const PV=[532,736],turn=Math.atan2(ay-PV[1],115-PV[0])-Math.atan2(860-PV[1],115-PV[0]),arm=(a,b)=>{const c=Math.cos(turn),n=Math.sin(turn),X=a-PV[0],Y=b-PV[1];return[PV[0]+X*c-Y*n,PV[1]+X*n+Y*c]};
  x.save();x.translate(...PV);x.rotate(turn);x.translate(-PV[0],-PV[1]);
@@ -423,16 +426,16 @@ function drawX3(){
  x.restore();x.scale(1/Z,1/Z);
 }
 function drawStarter(){
- wheel(0,.3);wheel(1.26,.3);x.translate(0,sus);
+ const Z=paint.size,lift=sus/Z;x.scale(Z,Z);wheel(0,.3);wheel(1.26,.3);x.translate(0,lift);
  // drawn in the pixel coordinates of the user's picture
- const F=pc('frame'),R=pc('plastic')||'#b23131',Fk=pc('fork')||'#141519',D=F||'#1b1c20',D2=F?shade(F,.7):'#141519',K='#0b0c0e',ay=333-sus*345;
- const bend=Math.min(1,Math.max(0,(th-lim())/.12)),tx=72,ty=128+bend*50;tip=[(270+(tx-270)*.72-116)/345,(ty-333)/345+sus];
+ const F=pc('frame'),R=pc('plastic')||'#b23131',Fk=pc('fork')||'#141519',D=F||'#1b1c20',D2=F?shade(F,.7):'#141519',K='#0b0c0e',ay=333-lift*345;
+ const bend=Math.min(1,Math.max(0,(th-lim())/.12)),tx=72,ty=128+bend*50;tip=[(270+(tx-270)*.72-116)/345*Z,(ty-333)/345*Z+sus];
  x.save();x.scale(1/345,1/345);x.translate(-116,-333);
  const P=(d,col,st,w)=>{const q=new Path2D(d);x.fillStyle=col;x.fill(q);if(st){x.strokeStyle=st;x.lineWidth=w||2;x.stroke(q)}};
  // chain and sprockets
- line([[116,ay-24],[272,291]],7,'#3b3e45');line([[116,ay+27],[272,318]],7,'#3b3e45');
- x.setLineDash([4,6]);x.lineDashOffset=-(dist*60%10);line([[116,ay-24],[272,291]],3,K);line([[116,ay+27],[272,318]],3,K);x.setLineDash([]);x.lineDashOffset=0;
- dot(116,ay,31,'#4a4d54');dot(116,ay,23,'#7d8189');dot(128,ay-37,8,'#c23a38');
+ const sk=sprk();line([[116,ay-24*sk],[272,291]],7,'#3b3e45');line([[116,ay+27*sk],[272,318]],7,'#3b3e45');
+ x.setLineDash([4,6]);x.lineDashOffset=-(dist*60%10);line([[116,ay-24*sk],[272,291]],3,K);line([[116,ay+27*sk],[272,318]],3,K);x.setLineDash([]);x.lineDashOffset=0;
+ dot(116,ay,31*sk,'#4a4d54');dot(116,ay,23*sk,'#7d8189');dot(128,ay-37,8,'#c23a38');
  // rear hugger and red spring
  x.strokeStyle=K;x.lineWidth=22;x.stroke(new Path2D('M222 206 Q205 245 210 292'));for(let n=0;n<6;n++)line([[203+n,226+n*11],[220+n,229+n*11]],3,'#33353c');
  line([[255,232],[228,292]],8,'#222');for(let n=0;n<6;n++){const a=252-n*4.6,b=238+n*9.5;line([[a-13,b-2],[a+10,b+6]],5,'#c23a38')}
@@ -467,12 +470,14 @@ function drawStarter(){
  line([[426,108],[399,66]],15,'#202126');line([[376,104],[410,86]],9,'#2b2d33');line([[392,122],[434,100]],9,'#2b2d33');
  P('M422 80 L444 67 L478 123 Q472 138 452 137Z',R,K);
  dot(397,62,11,K);dot(397,62,4,'#444');
- x.restore();
+ x.restore();x.scale(1/Z,1/Z);
 }
 // headlight: where it sits on each bike, the glass, and the beam
-const LAMP={'X3':[.86,-.6,.3],'Ultra Bumble':[1.03,-.735,.3],'LBX':[.985,-.665,.3],'Starter':[1.02,-.765,.34]};
+const LAMP={'X3':[.86,-.6,.3],'Ultra Bumble':[1.03,-.735,.3],'LBX':[.985,-.665,.3],'Starter':[.714,-.536,.3]};
 let light=false,rockOn=false;try{light=localStorage.getItem('light')==='1';rockOn=(localStorage.getItem('rockOn')??localStorage.getItem('light'))==='1'}catch(e){}
-let ghostPod=null,ghostRock=null;
+let ghostPod=null,ghostRock=null,ghostSpr=null;
+const fitted=(slot,id)=>(mods[paint.name]||{})[slot]===id&&!!(owned[paint.name]||{})[id];
+const sprId=()=>ghostSpr!==null?ghostSpr:fitted('spr','sprB')?1:fitted('spr','sprS')?2:0,sprk=()=>[1,1.38,.68][sprId()];
 // which light is on this bike: 'pod' is white, 'podY' is yellow
 const hasPod=()=>{if(ghostPod!==null)return ghostPod;const k=(mods[paint.name]||{}).light;return k&&(owned[paint.name]||{})[k]?k:''},hasLight=()=>hasPod()||(paint===BIKES[0]?'stock':''),hasRock=()=>ghostRock!==null?ghostRock:(mods[paint.name]||{}).rock==='rock'&&!!(owned[paint.name]||{}).rock,lit=()=>light&&!!hasLight(),rockLit=()=>rockOn&&hasRock();
 const BAJA=.68,STOCK=[1.045,-.602],GLOW={stock:['255,255,255','244,248,255','236,243,255','230,240,255'],pod:['255,255,255','244,248,255','236,243,255','230,240,255'],podY:['255,244,170','255,214,40','255,200,20','255,190,0']};
@@ -498,7 +503,7 @@ function drawLens(on){
  slab(.02,-.64,.42,1.28,.14,'#17181c','#5a5e68',.05);slab(.2,-.47,.25,.94,.12,hasPod()==='podY'?on?'#ffe24d':'#e0ac1c':on?'#ffffff':'#98a2b2','#c5cad3',.04);line([[.22,0],[.43,0]],.06,on?'#fff':'#5b6270');x.restore()}
 function podPic(cv,k){const d=devicePixelRatio||1,w=cv.clientWidth,g=cv.clientHeight,old=x;if(!w)return;cv.width=w*d;cv.height=g*d;x=cv.getContext('2d');const s=g*d/1.75;x.translate(w*d/2+s*.08,g*d*.46);x.scale(s,s);try{if(k==='rock')drawRockPic(rockLit());else drawPod(lit()&&hasPod()===k,k==='podY')}finally{x=old}}
 // rock light: hidden up under the back fender, so only its glow shows
-const ROCKS={'X3':[.16,-.4],'Ultra Bumble':[.14,-.5],'LBX':[.19,-.51],'Starter':[.11,-.5]};
+const ROCKS={'X3':[.16,-.4],'Ultra Bumble':[.14,-.5],'LBX':[.19,-.51],'Starter':[.077,-.35]};
 const rockSpots=()=>broken[paint.name]?[]:[ROCKS[paint.name]];
 function rockGlow(){x.save();x.globalCompositeOperation='lighter';for(const[a,b]of rockSpots()){const w=a>.6?1.26:0,ang=Math.atan2(-b,w-a)-Math.PI/2;x.save();x.translate(a,b+.02);x.rotate(ang);
   // soft round light with no edges: stronger by the fender, fading out down the tire
@@ -525,9 +530,9 @@ function paintBike(){
  x.save();x.scale(1/420,1/420);x.translate(-128,-493);
  {const f=pc('frame'),pl=pc('plastic'),B=grad(220,500,f?[shade(f,1.15),shade(f,.65),shade(f,.4)]:paint.frame),Wh=grad(160,500,pl?[pl,shade(pl,.92),shade(pl,.75)]:paint.body),shine=f?shade(f,1.4):paint.shine,edge=f?shade(f,.35):'#06124f',trim=pl?shade(pl,.88):'#e4e5e9',Fk=pc('fork')||'#a8863f',Au='#a8863f',K='#101014',ay=493-sus*420;
  const P=(d,col,st,w)=>{const q=new Path2D(d);x.fillStyle=col;x.fill(q);if(st){x.strokeStyle=st;x.lineWidth=w||2;x.stroke(q)}};
- line([[128,ay-40],[215,449]],7,Au);line([[132,ay+39],[335,469]],7,Au);
- x.setLineDash([3,6]);x.lineDashOffset=-(dist*60%9);line([[128,ay-40],[215,449]],3,'#4a3a14');line([[335,469],[132,ay+39]],3,'#4a3a14');x.setLineDash([]);x.lineDashOffset=0;
- dot(128,ay,41,Au);dot(128,ay,33,'#7d8189');dot(128,ay,9,'#d5d8de');
+ const sk=sprk();line([[128,ay-40*sk],[215,449]],7,Au);line([[132,ay+39*sk],[335,469]],7,Au);
+ x.setLineDash([3,6]);x.lineDashOffset=-(dist*60%9);line([[128,ay-40*sk],[215,449]],3,'#4a3a14');line([[335,469],[132,ay+39*sk]],3,'#4a3a14');x.setLineDash([]);x.lineDashOffset=0;
+ dot(128,ay,41*sk,Au);dot(128,ay,41*sk-8,'#7d8189');dot(128,ay,9,'#d5d8de');
  P('M262 310 C290 325 292 370 278 400 L250 430 L236 424 C268 392 276 350 262 310Z',K);
  x.save();cut(150);x.translate(440,255);x.scale(.94,.88);x.translate(-440,-255);P('M142 269 L192 275 L300 322 L330 345 L306 350 L262 310 L190 287Z',B);x.restore();
  x.save();x.translate(322,428);x.rotate(Math.atan2(65-sus*420,-194)-Math.atan2(65,-194));x.translate(-322,-428);
@@ -589,12 +594,12 @@ function drawHair(hx,hy,helmet){const cut=fit.cut||'short',c=fit.hair||'#3a2618'
  else for(let i=0;i<9;i++){const a=Math.PI*(.85+i*.115);dot(cx+Math.cos(a)*.1,cy+Math.sin(a)*.1,.042,c)}}
 function drawRider(){
  const e=kk*kk*(3-2*kk),arc=Math.sin(Math.PI*e),mix=(a,b)=>[a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e];
- const SY=paint.sy||0,FY=paint.fy||0,KX=paint.kx||0,T=.36,A=.54,grip=[.875+(paint.gx||0),-.77+(paint.gy||0)];
+ const SY=paint.sy||0,FY=paint.fy||0,KX=paint.kx||0,HX=paint.hx||0,T=.36,A=.54,grip=[.875+(paint.gx||0),-.77+(paint.gy||0)];
  // he leans back for the wheelie, then sits straight once it goes far back
  let l=(keys.lean||th>.12?-.34:0)*(1-Math.max(0,Math.min(1,(th-1.2)/.5))),hip,sh;
- for(let n=0;;n++){hip=[.35+.04*e+l*.4,-.65+SY-.15*e-.05*arc];const dx=.2+l*.95,d=Math.hypot(dx,.41);sh=[hip[0]+dx/d*T,hip[1]-.41/d*T];if(n>80||Math.hypot(grip[0]-sh[0],grip[1]-sh[1])<=A-.005)break;l+=.01}
+ for(let n=0;;n++){hip=[.35+HX+.04*e+l*.4,-.65+SY-.15*e-.05*arc];const dx=.2+l*.95,d=Math.hypot(dx,.41);sh=[hip[0]+dx/d*T,hip[1]-.41/d*T];if(n>80||Math.hypot(grip[0]-sh[0],grip[1]-sh[1])<=A-.005)break;l+=.01}
  // seat stand: feet up on the seat, body tipping forward as the bike comes up
- const u=ss*ss*(3-2*ss),seat=[.4+(paint.fx||0),-.6+SY],tilt=-.1+Math.min(th,2)*.45,sHip=[seat[0]+.4*Math.sin(tilt),seat[1]-.4*Math.cos(tilt)];
+ const u=ss*ss*(3-2*ss),seat=[.4+(paint.sx??paint.fx??0),-.6+SY],tilt=-.1+Math.min(th,2)*.45,sHip=[seat[0]+.4*Math.sin(tilt),seat[1]-.4*Math.cos(tilt)];
  let sSh,a2=Math.max(.6,tilt+.3);for(let n=0;;n++){sSh=[sHip[0]+T*Math.sin(a2),sHip[1]-T*Math.cos(a2)];if(n>60||Math.hypot(grip[0]-sSh[0],grip[1]-sSh[1])<=A-.005)break;a2+=.03}
  hip=[hip[0]+(sHip[0]-hip[0])*u,hip[1]+(sHip[1]-hip[1])*u-.12*Math.sin(Math.PI*u)];sh=[sh[0]+(sSh[0]-sh[0])*u,sh[1]+(sSh[1]-sh[1])*u-.12*Math.sin(Math.PI*u)];
  // elbow and hand for an arm reaching from the shoulder toward a point
@@ -726,7 +731,7 @@ const RAMP={gap:70,len:3.4,tall:.62};let alt=0,air=false,vy=0,launch=0,airT=0,le
 const curMap=()=>party.map()||place,hasRamps=()=>curMap()==='dirt'||curMap()==='park';
 function ground(q,past){if(!hasRamps())return 0;const s=((q%RAMP.gap)+RAMP.gap)%RAMP.gap-RAMP.gap/2,n=(s+RAMP.len)/RAMP.len;if(n<=0||(s>0&&!(past&&s<1.3)))return 0;return n>1?RAMP.tall*(1+1.6*(n-1)):RAMP.tall*Math.pow(n,1.6)}
 function step(dt){if(air){fly(dt);return}ride(dt);const q=party.pos(),g=ground(q);
- if(g<alt-.02&&crash<=0&&v>1.5){air=true;airT=0;vy=launch;return}
+ if(g<alt-.02&&crash<=0&&v>1.5){air=true;airT=0;vy=launch*(fitted('susp','jump')?1.3:1);return}
  if(g>alt)launch=Math.min(4.3,(g-alt)/Math.max(dt,.004));else if(g===0)launch=0;alt=g<alt?Math.max(g,alt-4*dt):g;
  lean2+=(Math.atan((ground(q+1.26,true)-g)/1.26)-lean2)*Math.min(1,dt*22)}
 function fly(dt){pose(dt);airT+=dt;vy-=7.2*dt;alt+=vy*dt;dist+=v*dt;thr+=((keys.gas?1:0)-thr)*Math.min(1,dt*12);lean2+=((vy>0?.2:-.08)-lean2)*Math.min(1,dt*3);
@@ -775,17 +780,17 @@ function paintAll(){
 const garage=document.getElementById('garage'),list=document.getElementById('list');
 function preview(cv,bike,h=150){const d=devicePixelRatio||1,w=cv.clientWidth,old=[x,paint,th,sus],S=Math.min(w/2.1,h/1.35);
  cv.width=w*d;cv.height=h*d;x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);paint=bike;th=sus=0;
- x.translate(w/2-.63*S,h-.34*S);x.scale(S,S);drawBike();[x,paint,th,sus]=old}
+ x.translate(w/2-.63*(bike.size||1)*S,h-(axle()+.08)*S);x.scale(S,S);drawBike();[x,paint,th,sus]=old}
 function showBikes(){Object.keys(keys).forEach(k=>keys[k]=0);document.querySelectorAll('[data-k]').forEach(b=>b.classList.remove('on'));
  garage.hidden=false;list.textContent='';
  const id=document.createElement('p');id.textContent='Your player code: '+myCode+'. Your progress saves on this phone by itself.';list.append(id);
- [2,0,1,3].forEach(i=>{const bike=BIKES[i],b=document.createElement('button'),cv=document.createElement('canvas');
+ [['Mini emoto',[2]],['Full size emoto',[0,1,3]]].forEach(([title,ids])=>{const hd=document.createElement('h2');hd.textContent=title;list.append(hd);ids.forEach(i=>{const bike=BIKES[i],b=document.createElement('button'),cv=document.createElement('canvas');
   b.className=bike===paint?'sel':'';b.append(cv,bike.name);const sm=document.createElement('small');
   sm.textContent=Math.round(stats(bike).top*2.237)+' mph top speed, '+(bike.tq>1?'extra':bike.tq<1?'lighter':'normal')+' torque';b.append(sm);
   if(!has(bike)){const tag=document.createElement('small');tag.textContent='🔒 '+cash(bike.price)+'. '+(money<bike.price?'You need '+cash(Math.round((bike.price-money)*100)/100)+' more.':'Tap to buy.');b.append(tag)}
   b.onclick=()=>{if(!has(bike)){if(money<bike.price)return;money=Math.round((money-bike.price)*100)/100;bought[bike.name]=true;save();try{localStorage.setItem('bought',JSON.stringify(bought))}catch(e){}}
    paint=bike;try{localStorage.setItem('bike',i)}catch(e){}reset();garage.hidden=true};
-  list.append(b);preview(cv,bike)})}
+  list.append(b);preview(cv,bike)})})}
 document.getElementById('open').onclick=showBikes;
 document.getElementById('close').onclick=()=>garage.hidden=true;
 const shop=document.getElementById('shop'),picks=document.getElementById('picks'),parts=document.getElementById('parts');
@@ -798,9 +803,9 @@ function showShop(){Object.keys(keys).forEach(k=>keys[k]=0);document.querySelect
  const have=owned[paint.name]||{},wallet=document.createElement('div');wallet.id='wallet';wallet.textContent='Money '+cash(money)+'. Earn $10 every 150 ft of wheelie.';parts.append(wallet);
  PARTS.forEach(q=>{const b=document.createElement('button'),sm=document.createElement('small'),got=!!have[q.id],on=got&&mine[q.slot]===q.id,short=!got&&money<q.price;
   const sec=q.slot==='lever'?'brake':q.slot==='rock'?'light':q.slot;
-  if(!parts.querySelector('[data-sec='+sec+']')){const h=document.createElement('h2');h.dataset.sec=sec;h.textContent={batt:'Batteries',ctl:'Controllers',motor:'Motors',brake:'Brakes',light:'Lights'}[sec];parts.append(h)}
+  if(!parts.querySelector('[data-sec='+sec+']')){const h=document.createElement('h2');h.dataset.sec=sec;h.textContent={batt:'Batteries',ctl:'Controllers',motor:'Motors',spr:'Sprockets',susp:'Suspension',brake:'Brakes',light:'Lights'}[sec];parts.append(h)}
   b.className=on?'sel':'';b.append((on?'✓ ':'')+q.name+(got?'':', '+cash(q.price)));
-  sm.textContent=(q.id==='rock'?'A hidden light that glows over the back wheel. Gets its own on and off switch. ':q.id==='pod'?'Super bright headlight with an on and off switch. ':q.id==='podY'?'Same light with a yellow lens and a yellow beam. ':q.id==='ub'?'Much stronger hand brake than stock. ':q.id==='foot'?'Unlocks the foot tricks and lets you brake with your foot. ':q.id==='bac'?'Tunable: up to +30 mph, or lots of torque at -5 mph. ':'+'+q.mph+' mph and a bit more torque. ')+(on?'Installed, tap to remove.':got?'Owned, tap to install.':short?'You need '+cash(Math.round((q.price-money)*100)/100)+' more.':'Tap to buy and install.');b.append(sm);if(q.slot==='light'||q.slot==='rock'){const cv=document.createElement('canvas');cv.className='podPic';b.prepend(cv);setTimeout(()=>podPic(cv,q.id))}
+  sm.textContent=(q.id==='sprB'?'50% more torque, but 10 mph slower. ':q.id==='sprS'?'7 mph faster, but 30% less torque. ':q.id==='jump'?'Fly higher off the ramps on Dirt trails and Skate park. ':q.id==='rock'?'A hidden light that glows over the back wheel. Gets its own on and off switch. ':q.id==='pod'?'Super bright headlight with an on and off switch. ':q.id==='podY'?'Same light with a yellow lens and a yellow beam. ':q.id==='ub'?'Much stronger hand brake than stock. ':q.id==='foot'?'Unlocks the foot tricks and lets you brake with your foot. ':q.id==='bac'?'Tunable: up to +30 mph, or lots of torque at -5 mph. ':'+'+q.mph+' mph and a bit more torque. ')+(on?'Installed, tap to remove.':got?'Owned, tap to install.':short?'You need '+cash(Math.round((q.price-money)*100)/100)+' more.':'Tap to buy and install.');b.append(sm);if(q.slot==='light'||q.slot==='rock'){const cv=document.createElement('canvas');cv.className='podPic';b.prepend(cv);setTimeout(()=>podPic(cv,q.id))}
   b.onclick=()=>{if(short)return;if(!got){money=Math.round((money-q.price)*100)/100;owned[paint.name]={...have,[q.id]:true}}
    mods[paint.name]={...mine,[q.slot]:on?null:q.id};save();reset();showShop()};parts.append(b);
   if(q.id==='bac'&&on){const box=document.createElement('div'),lab=document.createElement('div'),r=document.createElement('input');box.id='tune';
@@ -821,8 +826,8 @@ const SWATCHES={Red:'#e0302a',Orange:'#ff7a18',Yellow:'#ffd21f',Green:'#2fb84d',
 let part='frame',spraying=0;
 let hasWheel=false;try{hasWheel=localStorage.getItem('wheel')==='1'}catch(e){}
 function wheelLock(){const b=document.getElementById('buyWheel');b.hidden=hasWheel;document.getElementById('wheelbox').hidden=!hasWheel;
- b.textContent='🔒 Unlock for $200. '+(money<200?'You need '+cash(Math.round((200-money)*100)/100)+' more.':'You have '+cash(money)+'.');
- b.onclick=()=>{if(hasWheel||money<200)return;money=Math.round((money-200)*100)/100;hasWheel=true;save();try{localStorage.setItem('wheel','1')}catch(e){}wheelLock()}}
+ b.textContent='🔒 Unlock for $300. '+(money<300?'You need '+cash(Math.round((300-money)*100)/100)+' more.':'You have '+cash(money)+'.');
+ b.onclick=()=>{if(hasWheel||money<300)return;money=Math.round((money-300)*100)/100;hasWheel=true;save();try{localStorage.setItem('wheel','1')}catch(e){}wheelLock()}}
 function showBooth(){booth.hidden=false;booth.scrollTop=0;wheelLock();fillBooth();preview(spray,paint,230)}
 function fillBooth(){const cans=document.getElementById('cans'),sw=document.getElementById('swatches'),now=pc(part);
  document.getElementById('who').textContent='Painting: '+paint.name;cans.textContent='';sw.textContent='';
@@ -918,7 +923,7 @@ const party=(()=>{
  // everything another player sends is checked before it's drawn
  function clean(q){const bike=BIKES[q.b]||BIKES[2],c={},f={};for(const k in PAINT_PARTS)if(hex(q.c?.[k]))c[k]=q.c[k];
   for(const k in GEAR)if(hex(q.f?.[k]))f[k]=q.f[k];for(const k in STYLES){const[key,,list]=STYLES[k];if(Object.hasOwn(list,q.f?.[key]))f[key]=q.f[key]}
-  return{x:num(q.p,-1e9,1e9),v:num(q.v,0,90),th:num(q.t,0,2.8),sus:num(q.s,-.06,.13),k:num(q.k,0,255)|0,crash:q.x?1:0,broken:!!q.br,w:num(q.w,0,1e7),h:num(q.h,0,4),li:!!q.li,rl:!!q.rl,pd:num(q.pd,0,2)|0,rk:!!q.rk,sid:typeof q.sid==='string'?q.sid.slice(0,12):'',code:/^[A-Z0-9]{6}$/.test(q.pc)?q.pc:'',m:Object.hasOwn(MAPS,q.m)?q.m:'',bike,c,f,
+  return{x:num(q.p,-1e9,1e9),v:num(q.v,0,90),th:num(q.t,0,2.8),sus:num(q.s,-.06,.13),k:num(q.k,0,255)|0,crash:q.x?1:0,broken:!!q.br,w:num(q.w,0,1e7),h:num(q.h,0,4),li:!!q.li,rl:!!q.rl,pd:num(q.pd,0,2)|0,rk:!!q.rk,sp:num(q.sp,0,2)|0,sid:typeof q.sid==='string'?q.sid.slice(0,12):'',code:/^[A-Z0-9]{6}$/.test(q.pc)?q.pc:'',m:Object.hasOwn(MAPS,q.m)?q.m:'',bike,c,f,
    name:A[num(q.n?.[0],0,15)|0]+' '+B[num(q.n?.[1],0,15)|0]}}
  const TK=['lean','hand','bhand','nohand','knee','seat','brake'];
  function hear({peers}){const seen=new Set();
@@ -949,13 +954,13 @@ const party=(()=>{
    for(const[s,to]of[[r.arm1,on('hand')||on('nohand')?1:0],[r.arm2,on('bhand')||on('nohand')?1:0]])for(let i=0;i<4;i++){s.v+=((to-s.u)*75-s.v*6.5)*dt/4;s.u+=s.v*dt/4}}
   const n=nearest(),far=!!n&&Math.abs(n.x-pos())>40;if(catchUp.hidden===far)catchUp.hidden=!far;
   if(now-lastSend<70)return;const R=(n,d)=>Math.round(n*d)/d;
-  const s={p:R(pos(),100),v:garage.hidden&&shop.hidden&&admin.hidden&&riderPage.hidden?R(v,10):0,t:R(th,100),s:R(sus,100),k:TK.reduce((m,n,i)=>m|(keys[n]?1<<i:0),0),x:crash>0?1:0,br:broken[paint.name]?1:0,w:Math.round(wheelie*3.281),b:BIKES.indexOf(paint),c:colors[paint.name]||{},f:fit,n:me(),h:R(alt,100),li:lit()?1:0,rl:rockLit()?1:0,pd:['','pod','podY'].indexOf(hasPod()),rk:hasRock()?1:0,m:place,sid:gifts.sid,pc:myCode,bg:gifts.tag()||0},j=JSON.stringify(s);
+  const s={p:R(pos(),100),v:garage.hidden&&shop.hidden&&admin.hidden&&riderPage.hidden?R(v,10):0,t:R(th,100),s:R(sus,100),k:TK.reduce((m,n,i)=>m|(keys[n]?1<<i:0),0),x:crash>0?1:0,br:broken[paint.name]?1:0,w:Math.round(wheelie*3.281),b:BIKES.indexOf(paint),c:colors[paint.name]||{},f:fit,n:me(),h:R(alt,100),li:lit()?1:0,rl:rockLit()?1:0,pd:['','pod','podY'].indexOf(hasPod()),rk:hasRock()?1:0,sp:sprId(),m:place,sid:gifts.sid,pc:myCode,bg:gifts.tag()||0},j=JSON.stringify(s);
   if(j===sent)return;sent=j;lastSend=now;here.presence(s).catch(()=>{})}
  // borrow the bike and rider drawing for someone else, then put everything back
  function ghost(r,px,gy,s,up){const t=r.to,mine=[paint,th,sus,dist,crash,broken,colors,fit,ss,kk,arm1,arm2],mk={...keys};
-  x.save();try{paint=t.bike;th=r.th;sus=t.sus;dist=r.x;crash=t.crash;broken=t.broken?{[paint.name]:true}:{};colors={[paint.name]:t.c};fit=t.f;ghostPod=['','pod','podY'][t.pd];ghostRock=t.rk;ss=r.ss;kk=r.kk;arm1=r.arm1;arm2=r.arm2;TK.forEach((n,i)=>keys[n]=!!(t.k&1<<i));
+  x.save();try{paint=t.bike;th=r.th;sus=t.sus;dist=r.x;crash=t.crash;broken=t.broken?{[paint.name]:true}:{};colors={[paint.name]:t.c};fit=t.f;ghostPod=['','pod','podY'][t.pd];ghostRock=t.rk;ghostSpr=t.sp;ss=r.ss;kk=r.kk;arm1=r.arm1;arm2=r.arm2;TK.forEach((n,i)=>keys[n]=!!(t.k&1<<i));
    x.beginPath();x.rect(0,0,W,gy);x.clip();x.translate(px-s*(.6*Math.cos(th)-.5*Math.sin(th)),gy-up-axle()*s);x.scale(s,s);x.rotate(-th);drawBike();drawRider();drawBeam(t.li&&!!hasLight(),t.rl&&hasRock())}catch(e){}
-  finally{ghostPod=ghostRock=null;x.restore();[paint,th,sus,dist,crash,broken,colors,fit,ss,kk,arm1,arm2]=mine;for(const n of TK)keys[n]=mk[n]}}
+  finally{ghostPod=ghostRock=ghostSpr=null;x.restore();[paint,th,sus,dist,crash,broken,colors,fit,ss,kk,arm1,arm2]=mine;for(const n of TK)keys[n]=mk[n]}}
  let tags=[];
  function drawAll(G,S){tags=[];if(!here||!riders.size)return;const h=S*.3,s=S*.6,gy=G-h*.45;
   x.fillStyle=MAPS[curMap()].lane;x.fillRect(0,G-h,W,h);x.fillStyle='#ffffff30';x.fillRect(0,G-h,W,2);x.fillStyle='#e8d8a088';for(let i=-1;i<W/S+2;i++)x.fillRect(i*S-(dist*S*.6)%S,G-5,S*.45,2);
