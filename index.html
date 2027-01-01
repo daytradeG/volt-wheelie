@@ -70,9 +70,9 @@ nav button,nav button#foot{flex:1 1 21%;height:42px;font-size:.75rem;padding:0 4
 html.wide nav{flex-wrap:nowrap;gap:6px;padding:6px 8px;align-items:flex-end}html.wide nav button,html.wide nav button#foot{flex:1 1 0;min-width:0;align-self:flex-end}
 html.wide nav button[data-k=lean]{order:-2;flex:1.3 1 0;height:60px}html.wide nav button[data-k=brake]{order:-1;flex:1.5 1 0}html.wide nav button[data-k=gas]{order:1;flex:2 1 0}
 html.wide #modes{padding:0;flex:1.6}html.wide #modes button{height:32px;padding:0}html.wide #tricks{left:auto;width:150px}
-#lightBox{position:fixed;right:10px;display:flex;align-items:center;gap:4px;padding:4px;border-radius:13px;background:#17161dd9;border:2px solid #4a4860}#lightBox span{padding:0 5px 0 6px;font-weight:700;font-size:.78rem}
-#lightBox.locked{opacity:.75}#lightBox.locked #lightOff{background:#3a3848!important;color:#b9b8c6!important}#parts .podPic{float:right;width:96px;height:62px;margin:-2px 0 0 8px}
-#lightBox button{flex:none;width:46px;height:36px;padding:0;border-radius:9px;font-size:.8rem;background:#3a3848;color:#b9b8c6;touch-action:manipulation}#lightBox.on{border-color:#ffd24a}#lightBox.on #lightOn{background:#ffd24a;color:#1d1830}#lightBox:not(.on) #lightOff{background:#b93a32;color:#fff}
+#lights{position:fixed;right:10px;display:flex;flex-direction:column;gap:5px}.lightBox{display:flex;align-items:center;gap:4px;padding:3px;border-radius:13px;background:#17161dd9;border:2px solid #4a4860}.lightBox[hidden]{display:none}.lightBox span{flex:1;padding:0 5px 0 6px;font-weight:700;font-size:.78rem;white-space:nowrap}
+.lightBox.locked{opacity:.75}.lightBox.locked .no{background:#3a3848!important;color:#b9b8c6!important}#parts .podPic{float:right;width:96px;height:62px;margin:-2px 0 0 8px}
+.lightBox button{flex:none;width:46px;height:34px;padding:0;border-radius:9px;font-size:.8rem;background:#3a3848;color:#b9b8c6;touch-action:manipulation}.lightBox.lit{border-color:#ffd24a}.lightBox.lit .yes{background:#ffd24a;color:#1d1830}.lightBox:not(.lit) .no{background:#b93a32;color:#fff}html.wide .lightBox button{height:30px}
 #party{padding:6px 10px 0}#partyIn,#partyOn{display:flex;gap:6px;align-items:center;height:36px}#partyIn[hidden],#partyOn[hidden],#catchUp[hidden],#giveOpen[hidden]{display:none}
 #party input{flex:1.5 1 0;min-width:0;height:36px;box-sizing:border-box;padding:0 10px;border:2px solid #7cc4ff;border-radius:10px;background:#24232c;color:#fff;font:700 16px system-ui;user-select:text;-webkit-user-select:text}#party input::placeholder{color:#b9bccb;font-size:14px}
 #party button{flex:1 1 0;min-width:0;height:36px;padding:0 4px;border-radius:10px;font-size:.8rem;white-space:nowrap;touch-action:manipulation}#joinGo{background:#2b5bd8!important}#joinPublic{background:#1f8a4c}
@@ -94,7 +94,8 @@ html.side{padding:0}html.side body{position:fixed;left:0;top:0;transform-origin:
 <header><button id="open">Bikes</button><button id="openMods">Mods</button><button id="openRider">Rider</button><button id="turn">🔄 Sideways</button><button id="openAdmin" hidden>👑 Owner</button></header>
 <div id="news" hidden><span id="newsText"></span><button id="newsClose" aria-label="Close announcement">✕</button></div>
 <canvas id="c" aria-label="Road"></canvas>
-<div id="lightBox" role="group" aria-label="Headlight"><span>💡 Light</span><button id="lightOff">OFF</button><button id="lightOn">ON</button></div>
+<div id="lights"><div id="rockBox" class="lightBox" role="group" aria-label="Rock light" hidden><span>🛞 Rock</span><button class="no">OFF</button><button class="yes">ON</button></div>
+<div id="lightBox" class="lightBox" role="group" aria-label="Headlight"><span>💡 Light</span><button class="no" id="lightOff">OFF</button><button class="yes" id="lightOn">ON</button></div></div>
 <div id="modes" hidden><button data-mode="eco">Eco</button><button data-mode="daily">Daily</button><button data-mode="sport">Sport</button></div>
 <nav><button data-k="lean">Wheelie</button><button data-k="hand">One hand</button><button data-k="seat">Seat stand</button><button id="foot" aria-expanded="false">Foot tricks</button><button data-k="brake">Brake</button><button data-k="gas">Gas</button></nav>
 <div id="tricks" hidden><button data-k="bhand">Brake hand</button><button data-k="nohand">No hands</button><button data-k="knee">Knee knocker</button></div>
@@ -153,7 +154,7 @@ window.claude=(()=>{
   function host(p,n){peer=p;role='host';num=n;hostId=p.id;myId=p.id;all.clear();if(mine)all.set(myId,mine);tell();
    p.on('connection',c=>c.on('open',()=>{if(peer!==p)return c.close();if(guests.size>=MAX-1){c.send({t:'full'});setTimeout(()=>c.close(),500);return}
     let last=0;c.seen=Date.now();guests.set(c.peer,c);c.send({t:'hi',u:[...all],ids:[...all.keys()]});
-    let lastGift=0;c.on('data',m=>{c.seen=Date.now();if(m?.t==='gift'){if(c.seen-lastGift<100||!okState(m.g))return;lastGift=c.seen;for(const g of guests.values())if(g.open)g.send({t:'gift',g:m.g});giftFn?.(m.g);return}if(m?.t==='me'&&c.seen-last>25&&okState(m.s)){if(JSON.stringify(all.get(c.peer))===JSON.stringify(m.s))return;last=c.seen;all.set(c.peer,m.s);dirty.add(c.peer);tell()}});
+    let lastGift=0;c.on('data',m=>{c.seen=Date.now();if(m?.t==='gift'){if(c.seen-lastGift>5000){lastGift=c.seen;c.gifts=0}if(++c.gifts>60||!okState(m.g))return;for(const g of guests.values())if(g.open)g.send({t:'gift',g:m.g});giftFn?.(m.g);return}if(m?.t==='me'&&(c.seen-last>1000?(last=c.seen,c.count=0):0,++c.count<90)&&okState(m.s)){if(JSON.stringify(all.get(c.peer))===JSON.stringify(m.s))return;all.set(c.peer,m.s);dirty.add(c.peer);tell()}});
     const gone=()=>{if(guests.get(c.peer)===c){guests.delete(c.peer);all.delete(c.peer);lastIds=0;tell()}};c.on('close',gone);c.on('error',gone);c.gone=gone}));
    p.on('disconnected',()=>{if(peer===p&&!left)setTimeout(()=>{if(peer===p&&!p.destroyed&&p.disconnected)p.reconnect()},1500)});
    let tick=0;timer=setInterval(()=>{const now=Date.now(),ids=now-lastIds>1000,u=(ids?[...all.keys()]:[...dirty].filter(k=>all.has(k))).map(k=>[k,all.get(k)]);dirty.clear();
@@ -204,7 +205,8 @@ const c=document.getElementById('c'),keys={};let x=c.getContext('2d'),bt,tip=[-.
 const BIKES=[
  {name:'Ultra Bumble',price:3000,top:36.5,tq:1,frame:['#2b4bd0','#0b1f85','#06104a'],body:['#ffffff','#eef0f3','#bfc3ce'],shine:'#5d7cf0',spoke:'#2fa6a4'},
  {name:'LBX',price:1500,lbx:true,top:22.35,tq:1,spoke:'#d5d8de',rim:'#dff5f2',gx:.035,gy:.105,fx:-.14},
- {name:'Starter',starter:true,top:13.41,tq:.8,spoke:'#c9ccd2',rim:'#17181c',gx:-.073,gy:-.012,fx:-.12}];
+ {name:'Starter',starter:true,top:13.41,tq:.8,spoke:'#c9ccd2',rim:'#17181c',gx:-.073,gy:-.012,fx:-.12},
+ {name:'X3',price:1500,x3:true,top:24.585,tq:1,spoke:'#dfe2e8',rim:'#24262c',size:.8,axle:.236,gx:-.17,gy:.146,fx:-.228,sy:.125,fy:-.045,kx:-.1,lim:2.14}];
 let paint=BIKES[0],owner=false;
 // a short code for this player, so the owner can hand them a badge
 let myCode='';try{myCode=localStorage.getItem('code')||''}catch(e){}
@@ -251,7 +253,8 @@ const CLASH={hand:['bhand','nohand'],bhand:['hand','nohand'],nohand:['hand','bha
 function trickOff(k){keys[k]=false;document.querySelector('[data-k='+k+']').classList.remove('on')}
 let broken={},debris=null;
 function cut(from){if(broken[paint.name]){x.beginPath();x.rect(from,-999,4000,3000);x.clip()}}
-function lim(){return paint.name===BIKES[0].name?1.76:2.08}
+const axle=()=>paint.axle||.26;
+function lim(){return paint.lim||(paint.name===BIKES[0].name?1.76:2.08)}
 function end(){return paint.name===BIKES[0].name?117*Math.PI/180:lim()+.14}
 function bac(t){return{mph:Math.round(-5+35*t),tq:.9-.6*t}}
 let W,H,v=0,a=0,th=0,om=0,dist=0,wheelie=0,best=0,crash=0,last=0,sus=0,sv=0,over=0,thr=0,drag=0,bestDrag=0,trail=0;
@@ -364,6 +367,61 @@ function drawLbx(){
  dot(620,ay,10,'#d5d8de');dot(90,ay,6,'#eee');
  x.restore();
 }
+// X3: drawn a thousand to the unit, back axle at 115,860
+function drawX3(){
+ const Z=paint.size,lift=sus/Z;x.scale(Z,Z);wheel(0,.3);wheel(1.26,.3);x.translate(0,lift);
+ const F=pc('frame')||'#3b3f47',pl=pc('plastic')||'#1d1e23',Fk=pc('fork')||'#2c2f36',K='#0c0d10',E=pc('frame')?shade(F,.45):'#121317',D=shade(F,.62),hi=shade(F,1.35),ay=860-lift*1000;
+ const bend=Math.min(1,Math.max(0,(th-lim())/.12)),bt=(px,py)=>{const q=Math.min(1,Math.max(0,(430-px)/280))*bend*.5,c=Math.cos(q),n=Math.sin(q),X=px-430,Y=py-330;return[430+X*c-Y*n,330+X*n+Y*c]},B=(a,b)=>bt(a,b).map(n=>n.toFixed(1)).join(' ');
+ {const t=bt(158,267);tip=[(t[0]-115)/1000*Z,(t[1]-860)/1000*Z+sus]}
+ x.save();x.scale(.001,.001);x.translate(-115,-860);
+ const P=(d,col,st,w)=>{const q=new Path2D(d);x.fillStyle=col;x.fill(q);if(st){x.strokeStyle=st;x.lineWidth=w||5;x.stroke(q)}},bolt=(a,b,n=9)=>{dot(a,b,n,'#c6cad2');dot(a,b,n*.45,'#2a2c32')};
+ // chain and sprocket
+ dot(115,ay,98,'#2c2e34');dot(115,ay,84,'#8d929b');dot(115,ay,50,'#34363d');
+ for(const[a,b]of[[[130,ay-91],[640,742]],[[140,ay+91],[640,798]]]){line([a,b],15,'#3a3c44');x.setLineDash([9,14]);x.lineDashOffset=-(dist*140%23);line([a,b],7,'#14151a');x.setLineDash([])}x.lineDashOffset=0;
+ // swingarm: one piece that swings on its pivot bolt as the back wheel moves up and down
+ const PV=[532,736],turn=Math.atan2(ay-PV[1],115-PV[0])-Math.atan2(860-PV[1],115-PV[0]),arm=(a,b)=>{const c=Math.cos(turn),n=Math.sin(turn),X=a-PV[0],Y=b-PV[1];return[PV[0]+X*c-Y*n,PV[1]+X*n+Y*c]};
+ x.save();x.translate(...PV);x.rotate(turn);x.translate(-PV[0],-PV[1]);
+ P('M222 556 L352 634 L346 690 L322 672Z',pl,K,4);
+ P('M330 724 L362 632 Q372 606 396 612 Q416 620 412 644 L436 700Z',D,E);
+ P('M108 830 L330 722 L422 686 L560 700 L572 740 L552 776 L520 762 L262 812 L128 890Z',grad(690,900,[F,D]),E);P('M312 778 L352 748 L436 742 L400 764Z',K);line([[140,832],[335,732],[424,698],[530,710]],5,hi);
+ x.restore();dot(115,ay,22,'#e3e6eb');
+ // motor and cradle
+ P('M778 518 L884 452 L842 668 L800 704 L722 652Z',D,E);for(let n=0;n<4;n++)line([[798+n*21,528-n*13],[752+n*19,640+n*9]],9,K);
+ P('M640 652 L846 648 L842 704 L806 806 L756 836 L606 838 L566 782Z',pl,K);
+ dot(712,726,84,K);{const g=x.createRadialGradient(690,700,8,712,726,80);g.addColorStop(0,'#7b808a');g.addColorStop(.55,'#3c3f47');g.addColorStop(1,'#1b1c21');x.fillStyle=g;x.beginPath();x.arc(712,726,76,0,7);x.fill()}
+ for(const q of[56,40]){x.strokeStyle='#15161a66';x.lineWidth=5;x.beginPath();x.arc(712,726,q,0,7);x.stroke()}dot(712,726,20,'#2a2c32');for(let n=0;n<6;n++){const t=n*1.047;dot(712+Math.cos(t)*62,726+Math.sin(t)*62,7,'#a3a8b2')}
+ P('M878 462 L954 444 L934 490 L852 668 L816 664Z',F,E);line([[916,500],[862,662]],30,K);line([[908,504],[856,656]],5,'#4d5058');
+ // the big battery box
+ P('M478 612 L498 556 L548 548 L850 334 L986 240 L1052 190 L1090 196 L1136 322 L1062 388 L952 456 L876 462 L724 552 L562 672 L506 652Z',grad(190,670,[shade(F,1.12),F,shade(F,.72)]),E,6);
+ P('M540 590 L958 290 Q976 278 986 296 L1008 344 Q1014 358 1000 368 L588 640 Q566 652 552 636 L532 612 Q526 600 540 590Z',shade(F,1.09),shade(F,.6),5);line([[552,592],[962,298]],6,hi);
+ P('M532 536 L612 436 L500 384 L602 398 L724 370 L852 262 L852 332 L560 544Z',D,E);line([[604,470],[786,344]],5,E);for(const q of[[560,509],[641,447],[724,389]])bolt(...q,7);bolt(505,580,12);
+ // pivot plate and bolt
+ P('M500 646 L566 664 L604 700 L590 800 L536 800 L492 752Z',F,E);dot(...PV,38,K);dot(...PV,31,'#c9ced6');dot(...PV,19,'#6d727c');dot(...PV,9,'#1b1c21');
+ // back spring: squeezes between the swingarm and the frame
+ {const A=arm(386,640),T=[596,436],dx=T[0]-A[0],dy=T[1]-A[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,at=(d,o)=>[A[0]+ux*d-uy*o,A[1]+uy*d+ux*o];
+  line([A,T],15,'#c4c9d2');line([at(L*.52,0),at(L-14,0)],38,'#24262c');
+  const s0=34,s1=L-40,N=7;for(let n=0;n<=N;n++){const d=s0+(s1-s0)*n/N;line([at(d-7,-31),at(d+7,31)],12,'#14151a');line([at(d-7,-30),at(d+7,30)],7.5,'#eef1f6')}
+  line([at(20,-28),at(20,28)],13,'#3c3f47');line([at(L-26,-28),at(L-26,28)],13,'#3c3f47');dot(...A,17,K);bolt(...A,12);dot(...T,17,K);bolt(...T,12)}
+ // seat and tail
+ x.save();cut(300);
+ P(`M${B(158,267)} L${B(225,272)} L${B(308,284)} Q${B(462,288)} 620 314 Q700 318 762 288 L852 250 L846 328 Q712 388 602 396 Q510 390 ${B(434,362)} L${B(313,324)} L${B(241,300)}Z`,pl,K,5);
+ x.strokeStyle=shade(pl,1.3);x.lineWidth=6;x.stroke(new Path2D(`M${B(186,273)} L${B(308,290)} Q${B(462,294)} 620 321 Q704 324 764 295 L846 258`));
+ {const q=bt(225,291);line([[q[0]-14,q[1]-1],[q[0]+20,q[1]+4]],15,K);dot(q[0]-20,q[1]-2,8,'#ff4438')}
+ x.restore();
+ P('M852 250 L986 206 L1050 184 L1052 196 L986 242 L850 334Z',pl,K);
+ // front end
+ line([[1266,620],[1348,806]],26,'#d3d6dc');line([[1260,622],[1340,806]],7,'#ffffff');line([[1300,690],[1375,ay]],30,K);
+ line([[1128,345],[1264,640]],58,Fk);line([[1116,352],[1246,634]],7,shade(Fk,1.4));
+ P('M1004 522 L1058 402 L1116 372 L1142 414 Q1064 448 1004 522Z',pl,K,4);P('M1160 338 Q1330 296 1478 360 L1472 374 Q1400 350 1332 354 Q1254 372 1188 398Z',pl,K,4);line([[1190,348],[1330,328],[1440,352]],5,shade(pl,1.35));
+ P('M1046 356 L1160 306 L1176 342 L1066 394Z',F,E);P('M1048 192 L1092 196 L1146 316 L1102 334Z',D,E);
+ line([[1054,200],[1000,90]],38,'#212328');line([[1000,88],[1018,128]],46,K);dot(996,80,27,K);dot(996,80,11,'#4a4d55');
+ P('M1068 156 Q1066 146 1076 140 L1116 122 Q1128 118 1134 130 L1202 252 Q1206 284 1164 298 Q1142 302 1132 282Z',pl,K,5);line([[1088,152],[1146,272]],5,shade(pl,1.4));
+ // front brake
+ x.strokeStyle='#0a0b0d';x.lineWidth=7;x.stroke(new Path2D(`M1252 640 Q1290 700 1256 768 Q1240 810 1262 ${ay-16}`));P(`M1276 ${ay-76} L1318 ${ay-70} L1330 ${ay-30} L1288 ${ay-10} L1270 ${ay-36}Z`,'#2a2c32',K,4);bolt(1297,ay-62,6);bolt(1284,ay-26,6);dot(1375,ay,26,'#d9dce2');dot(1375,ay,10,'#6b6f78');
+ // footpeg
+ P('M610 742 L654 818 L572 818Z','#4b4e57',K,5);P('M610 772 L630 806 L592 806Z',K);line([[576,822],[654,822]],16,'#9da2ac');
+ x.restore();x.scale(1/Z,1/Z);
+}
 function drawStarter(){
  wheel(0,.3);wheel(1.26,.3);x.translate(0,sus);
  // drawn in the pixel coordinates of the user's picture
@@ -412,12 +470,12 @@ function drawStarter(){
  x.restore();
 }
 // headlight: where it sits on each bike, the glass, and the beam
-const LAMP={'Ultra Bumble':[1.03,-.735,.3],'LBX':[.985,-.665,.3],'Starter':[1.02,-.765,.34]};
-let light=false;try{light=localStorage.getItem('light')==='1'}catch(e){}
+const LAMP={'X3':[.86,-.6,.3],'Ultra Bumble':[1.03,-.735,.3],'LBX':[.985,-.665,.3],'Starter':[1.02,-.765,.34]};
+let light=false,rockOn=false;try{light=localStorage.getItem('light')==='1';rockOn=(localStorage.getItem('rockOn')??localStorage.getItem('light'))==='1'}catch(e){}
 let ghostPod=null,ghostRock=null;
 // which light is on this bike: 'pod' is white, 'podY' is yellow
-const hasPod=()=>{if(ghostPod!==null)return ghostPod;const k=(mods[paint.name]||{}).light;return k&&(owned[paint.name]||{})[k]?k:''},hasLight=()=>hasPod()||(paint===BIKES[0]?'stock':''),hasRock=()=>ghostRock!==null?ghostRock:(mods[paint.name]||{}).rock==='rock'&&!!(owned[paint.name]||{}).rock,anyLight=()=>!!hasLight()||hasRock(),lit=()=>light&&anyLight();
-const STOCK=[1.045,-.602],GLOW={stock:['255,255,255','244,248,255','236,243,255','230,240,255'],pod:['255,255,255','244,248,255','236,243,255','230,240,255'],podY:['255,244,170','255,214,40','255,200,20','255,190,0']};
+const hasPod=()=>{if(ghostPod!==null)return ghostPod;const k=(mods[paint.name]||{}).light;return k&&(owned[paint.name]||{})[k]?k:''},hasLight=()=>hasPod()||(paint===BIKES[0]?'stock':''),hasRock=()=>ghostRock!==null?ghostRock:(mods[paint.name]||{}).rock==='rock'&&!!(owned[paint.name]||{}).rock,lit=()=>light&&!!hasLight(),rockLit=()=>rockOn&&hasRock();
+const BAJA=.68,STOCK=[1.045,-.602],GLOW={stock:['255,255,255','244,248,255','236,243,255','230,240,255'],pod:['255,255,255','244,248,255','236,243,255','230,240,255'],podY:['255,244,170','255,214,40','255,200,20','255,190,0']};
 function slab(a,b,w,h2,q,col,edge,lw){x.beginPath();x.moveTo(a+q,b);x.arcTo(a+w,b,a+w,b+h2,q);x.arcTo(a+w,b+h2,a,b+h2,q);x.arcTo(a,b+h2,a,b,q);x.arcTo(a,b,a+w,b,q);x.closePath();x.fillStyle=col;x.fill();if(edge){x.strokeStyle=edge;x.lineWidth=lw;x.stroke()}}
 // a black two-lens LED light, drawn about 2 wide and 1.2 tall around its middle
 function drawPod(on,yel){
@@ -438,9 +496,9 @@ function drawLens(on){
  x.lineCap=x.lineJoin='round';line([[-.35,.1],[-.3,.86],[-.95,.98]],.17,'#9aa0aa');dot(-.35,.1,.13,'#c9ced6');
  slab(-.95,-.5,1.1,1.02,.16,grad(-.5,.52,['#3a3c44','#1b1c21','#0c0d10']));for(let i=0;i<4;i++)line([[-.84,-.3+i*.2],[-.34,-.3+i*.2]],.07,'#4b4e57');
  slab(.02,-.64,.42,1.28,.14,'#17181c','#5a5e68',.05);slab(.2,-.47,.25,.94,.12,hasPod()==='podY'?on?'#ffe24d':'#e0ac1c':on?'#ffffff':'#98a2b2','#c5cad3',.04);line([[.22,0],[.43,0]],.06,on?'#fff':'#5b6270');x.restore()}
-function podPic(cv,k){const d=devicePixelRatio||1,w=cv.clientWidth,g=cv.clientHeight,old=x;if(!w)return;cv.width=w*d;cv.height=g*d;x=cv.getContext('2d');const s=g*d/1.75;x.translate(w*d/2+s*.08,g*d*.46);x.scale(s,s);try{if(k==='rock')drawRockPic(lit()&&hasRock());else drawPod(lit()&&hasPod()===k,k==='podY')}finally{x=old}}
+function podPic(cv,k){const d=devicePixelRatio||1,w=cv.clientWidth,g=cv.clientHeight,old=x;if(!w)return;cv.width=w*d;cv.height=g*d;x=cv.getContext('2d');const s=g*d/1.75;x.translate(w*d/2+s*.08,g*d*.46);x.scale(s,s);try{if(k==='rock')drawRockPic(rockLit());else drawPod(lit()&&hasPod()===k,k==='podY')}finally{x=old}}
 // rock light: hidden up under the back fender, so only its glow shows
-const ROCKS={'Ultra Bumble':[.14,-.5],'LBX':[.19,-.51],'Starter':[.11,-.5]};
+const ROCKS={'X3':[.16,-.4],'Ultra Bumble':[.14,-.5],'LBX':[.19,-.51],'Starter':[.11,-.5]};
 const rockSpots=()=>broken[paint.name]?[]:[ROCKS[paint.name]];
 function rockGlow(){x.save();x.globalCompositeOperation='lighter';for(const[a,b]of rockSpots()){const w=a>.6?1.26:0,ang=Math.atan2(-b,w-a)-Math.PI/2;x.save();x.translate(a,b+.02);x.rotate(ang);
   // soft round light with no edges: stronger by the fender, fading out down the tire
@@ -450,17 +508,18 @@ function rockPool(G,S){const ba=W/2-S*(.6*Math.cos(th)-.5*Math.sin(th)),up=Math.
 // the shop picture: a little round light in a black housing
 function drawRockPic(on){x.lineCap=x.lineJoin='round';slab(-1.05,-.5,2.1,1.1,.28,grad(-.5,.6,['#3a3c44','#17181c','#0c0d10']),'#565a64',.05);for(const a of[-.84,.84]){dot(a,.05,.13,'#c2c7d0');dot(a,.05,.055,'#23252b')}
  dot(0,.03,.56,'#08080a');const g=x.createRadialGradient(-.12,-.12,.04,0,.03,.5);(on?['#ffffff','#f6f9ff','#d3e0f5']:['#f4f6fa','#98a1b0','#565c68']).forEach((k,i)=>g.addColorStop(i/2,k));x.fillStyle=g;x.beginPath();x.arc(0,.03,.48,0,7);x.fill();for(const[a,b]of[[-.15,-.1],[.15,-.1],[-.15,.18],[.15,.18]])slab(a-.08,b-.08,.16,.16,.03,on?'#ffffff':'#e8c34a')}
-function drawBeam(){if(hasRock())rockGlow();headBeam()}
-function drawPool(G,S){if(hasRock())rockPool(G,S);headPool(G,S)}
-function headBeam(){const q=GLOW[hasLight()];if(!q)return;const[a,b]=hasPod()?LAMP[paint.name]:STOCK;x.save();x.globalCompositeOperation='lighter';x.translate(a,b);x.rotate(.13);
+function drawBeam(head,rock){if(rock)rockGlow();if(head)headBeam()}
+function drawPool(G,S){if(rockLit())rockPool(G,S);if(lit())headPool(G,S)}
+function headBeam(){const q=GLOW[hasLight()];if(!q)return;const[a,b]=hasPod()?LAMP[paint.name]:STOCK;x.save();x.globalCompositeOperation='lighter';if(hasPod())x.globalAlpha=BAJA;x.translate(a,b);x.rotate(.13);
  for(const[len,w,k]of[[3.2,.95,.34],[2.4,.5,.4]]){const g=x.createLinearGradient(0,0,len,0);g.addColorStop(0,'rgba('+q[1]+','+k+')');g.addColorStop(.35,'rgba('+q[2]+','+k*.5+')');g.addColorStop(1,'rgba('+q[3]+',0)');x.fillStyle=g;x.beginPath();x.moveTo(0,-.022);x.lineTo(len,-w*.55);x.lineTo(len,w);x.lineTo(0,.022);x.fill()}
  const g=x.createRadialGradient(0,0,0,0,0,.17);g.addColorStop(0,'rgba('+q[0]+',.9)');g.addColorStop(.25,'rgba('+q[1]+',.45)');g.addColorStop(1,'rgba('+q[3]+',0)');x.fillStyle=g;x.beginPath();x.arc(0,0,.17,0,7);x.fill();x.restore();drawLens(true)}
 // the bright patch on the road, gone once the front is up
-function headPool(G,S){const q=GLOW[hasLight()];if(!q)return;const k=Math.max(0,1-th/.45)*Math.max(0,1-alt);if(!k)return;const cx=W/2+S*1.15,cy=G+(H-G)*.2;x.save();x.beginPath();x.rect(0,G,W,H-G);x.clip();x.globalCompositeOperation='lighter';x.translate(cx,cy);x.scale(1,.2);const r=S*.95,g=x.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'rgba('+q[1]+','+.5*k+')');g.addColorStop(1,'rgba('+q[3]+',0)');x.fillStyle=g;x.beginPath();x.arc(0,0,r,0,7);x.fill();x.restore()}
+function headPool(G,S){const q=GLOW[hasLight()];if(!q)return;const k=Math.max(0,1-th/.45)*Math.max(0,1-alt);if(!k)return;const cx=W/2+S*1.15,cy=G+(H-G)*.2;x.save();x.beginPath();x.rect(0,G,W,H-G);x.clip();x.globalCompositeOperation='lighter';if(hasPod())x.globalAlpha=BAJA;x.translate(cx,cy);x.scale(1,.2);const r=S*.95,g=x.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'rgba('+q[1]+','+.5*k+')');g.addColorStop(1,'rgba('+q[3]+',0)');x.fillStyle=g;x.beginPath();x.arc(0,0,r,0,7);x.fill();x.restore()}
 function drawBike(){paintBike();drawLens(false);}
 function paintBike(){
  if(paint.starter){drawStarter();return}
  if(paint.lbx){drawLbx();return}
+ if(paint.x3){drawX3();return}
  wheel(0,.3);wheel(1.26,.3);
  x.translate(0,sus);
  x.save();x.scale(1/420,1/420);x.translate(-128,-493);
@@ -530,12 +589,12 @@ function drawHair(hx,hy,helmet){const cut=fit.cut||'short',c=fit.hair||'#3a2618'
  else for(let i=0;i<9;i++){const a=Math.PI*(.85+i*.115);dot(cx+Math.cos(a)*.1,cy+Math.sin(a)*.1,.042,c)}}
 function drawRider(){
  const e=kk*kk*(3-2*kk),arc=Math.sin(Math.PI*e),mix=(a,b)=>[a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e];
- const T=.36,A=.54,grip=[.875+(paint.gx||0),-.77+(paint.gy||0)];
+ const SY=paint.sy||0,FY=paint.fy||0,KX=paint.kx||0,T=.36,A=.54,grip=[.875+(paint.gx||0),-.77+(paint.gy||0)];
  // he leans back for the wheelie, then sits straight once it goes far back
  let l=(keys.lean||th>.12?-.34:0)*(1-Math.max(0,Math.min(1,(th-1.2)/.5))),hip,sh;
- for(let n=0;;n++){hip=[.35+.04*e+l*.4,-.65-.15*e-.05*arc];const dx=.2+l*.95,d=Math.hypot(dx,.41);sh=[hip[0]+dx/d*T,hip[1]-.41/d*T];if(n>80||Math.hypot(grip[0]-sh[0],grip[1]-sh[1])<=A-.005)break;l+=.01}
+ for(let n=0;;n++){hip=[.35+.04*e+l*.4,-.65+SY-.15*e-.05*arc];const dx=.2+l*.95,d=Math.hypot(dx,.41);sh=[hip[0]+dx/d*T,hip[1]-.41/d*T];if(n>80||Math.hypot(grip[0]-sh[0],grip[1]-sh[1])<=A-.005)break;l+=.01}
  // seat stand: feet up on the seat, body tipping forward as the bike comes up
- const u=ss*ss*(3-2*ss),seat=[.4+(paint.fx||0),-.6],tilt=-.1+Math.min(th,2)*.45,sHip=[seat[0]+.4*Math.sin(tilt),seat[1]-.4*Math.cos(tilt)];
+ const u=ss*ss*(3-2*ss),seat=[.4+(paint.fx||0),-.6+SY],tilt=-.1+Math.min(th,2)*.45,sHip=[seat[0]+.4*Math.sin(tilt),seat[1]-.4*Math.cos(tilt)];
  let sSh,a2=Math.max(.6,tilt+.3);for(let n=0;;n++){sSh=[sHip[0]+T*Math.sin(a2),sHip[1]-T*Math.cos(a2)];if(n>60||Math.hypot(grip[0]-sSh[0],grip[1]-sSh[1])<=A-.005)break;a2+=.03}
  hip=[hip[0]+(sHip[0]-hip[0])*u,hip[1]+(sHip[1]-hip[1])*u-.12*Math.sin(Math.PI*u)];sh=[sh[0]+(sSh[0]-sh[0])*u,sh[1]+(sSh[1]-sh[1])*u-.12*Math.sin(Math.PI*u)];
  // elbow and hand for an arm reaching from the shoulder toward a point
@@ -544,15 +603,15 @@ function drawRider(){
  const[el,held]=reach(grip);
  const G=.7,HAND=.027,limb=(p,q,w1,w2,col)=>{w1*=G;w2*=G;const t=Math.atan2(q[1]-p[1],q[0]-p[0])+1.5708,cx=Math.cos(t)/2,cy=Math.sin(t)/2;
   poly([[p[0]+cx*w1,p[1]+cy*w1],[q[0]+cx*w2,q[1]+cy*w2],[q[0]-cx*w2,q[1]-cy*w2],[p[0]-cx*w1,p[1]-cy*w1]],col);dot(...p,w1/2,col);dot(...q,w2/2,col)};
- const peg=[.63+(paint.fx||0),-.13],ankle=[peg[0]+(seat[0]+.05-peg[0])*u,peg[1]+(seat[1]-peg[1])*u-.14*Math.sin(Math.PI*u)],
+ const peg=[.63+(paint.fx||0),-.13+FY],ankle=[peg[0]+(seat[0]+.05-peg[0])*u,peg[1]+(seat[1]-peg[1])*u-.14*Math.sin(Math.PI*u)],
  // knee for a standing leg, bending toward the front
  kneeAt=f=>{const dx=f[0]-hip[0],dy=f[1]-hip[1],d=Math.min(.6,Math.hypot(dx,dy)||1),b=Math.sqrt(Math.max(0,.33*.33-d*d/4)),m=Math.hypot(dx,dy)||1;return[hip[0]+dx/2+dy/m*b,hip[1]+dy/2-dx/m*b]},
- knee0=mix([.7+l*.25,-.56],[.7+l*.2,-.6]),kS=kneeAt(ankle),knee=[knee0[0]+(kS[0]-knee0[0])*u,knee0[1]+(kS[1]-knee0[1])*u],neck=[sh[0]+.03,sh[1]-.05],skin='#c98d68';
+ knee0=mix([.7+KX+l*.25,-.56+SY],[.7+KX+l*.2,-.6+SY]),kS=kneeAt(ankle),knee=[knee0[0]+(kS[0]-knee0[0])*u,knee0[1]+(kS[1]-knee0[1])*u],neck=[sh[0]+.03,sh[1]-.05],skin='#c98d68';
  const H1=fit.hoodie,K=H1||'#17181d',K2=H1?shade(H1,1.12):'#26272f',far=H1?shade(H1,.62):'#111216',legs=fit.legs||'pants',tee=fit.top==='tee',P1=fit.pants||(legs==='jeans'?'#3f6394':'#2b3040'),P2=fit.pants?shade(fit.pants,.8):legs==='jeans'?'#35557f':'#232733',skin2='#9c6c50',
  between=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],
  arm=(a,b,c,w1,w2,w3,col,sk)=>{if(!tee){limb(a,b,w1,w2,col);limb(b,c,w2,w3,col);return}const m=between(a,b,.55),wm=(w1+w2)/2;limb(m,b,wm*.82,w2*.85,sk);limb(b,c,w2*.85,w3*.85,sk);limb(a,m,w1,wm,col)},SH=fit.shoes||'#0e0e11',GL=fit.gloves;
  const off1=keys.hand||keys.nohand||Math.abs(arm1.u)>.04,off2=keys.bhand||keys.nohand||Math.abs(arm2.u)>.04;
- const ht=.26-(-sh[0]*Math.sin(th)+(sh[1]+sus)*Math.cos(th)),down=Math.max(.2,Math.min(A,ht-.02)),f=[sh[0]-Math.sin(th)*down,sh[1]+Math.cos(th)*down],
+ const ht=axle()-(-sh[0]*Math.sin(th)+(sh[1]+sus)*Math.cos(th)),down=Math.max(.2,Math.min(A,ht-.02)),f=[sh[0]-Math.sin(th)*down,sh[1]+Math.cos(th)*down],
   swing=(u,to)=>{const a0=Math.atan2(held[1]-sh[1],held[0]-sh[0]),a1=Math.atan2(to[1]-sh[1],to[0]-sh[0]),d0=Math.hypot(held[0]-sh[0],held[1]-sh[1]),d1=Math.hypot(to[0]-sh[0],to[1]-sh[1]),
    an=a0+Math.atan2(Math.sin(a1-a0),Math.cos(a1-a0))*u,d=d0+(d1-d0)*Math.max(0,Math.min(1,u));return reach([sh[0]+Math.cos(an)*d,sh[1]+Math.sin(an)*d])},
   down1=ht<=A+.03&&th>.9&&crash<=0&&alt<.05;
@@ -562,11 +621,11 @@ function drawRider(){
  else if(off1){arm(sh,el,held,.1,.07,.05,far,skin2);dot(...held,HAND,GL?shade(GL,.6):'#08080a')}
  const leg=(h,k,f,c1,c2,sk)=>{if(legs==='shorts'){limb(k,f,.082,.06,sk);const m=between(h,k,.85);limb(m,k,.1,.085,sk);limb(h,m,.155,.125,c1);return}
   limb(h,k,.15,.1,c1);limb(k,f,.1,.075,c2);if(legs==='jeans')line([h,k,f],.007,'#d9a441')};
- if(e>0){const k2=mix(knee,[.45+l*.15,-.62]),f2=mix(ankle,[.17+l*.15,-.66]);k2[1]-=.2*arc;f2[1]-=.3*arc;f2[0]-=.08*arc;leg(hip,k2,f2,P2,P2,skin2);line([f2,[f2[0]-.07,f2[1]-.015+.04*(1-e)]],.052,SH)}
+ if(e>0){const k2=mix(knee,[.45+l*.15,-.62+SY]),f2=mix(ankle,[.17+l*.15,-.66+SY]);k2[1]-=.2*arc;f2[1]-=.3*arc;f2[0]-=.08*arc;leg(hip,k2,f2,P2,P2,skin2);line([f2,[f2[0]-.07,f2[1]-.015+.04*(1-e)]],.052,SH)}
  if(u>0){const f2=[ankle[0]-.15*u,ankle[1]];leg(hip,kneeAt(f2),f2,P2,P2,skin2);line([f2,[f2[0]+.09,f2[1]+.015]],.052,SH)}
  leg(hip,knee,ankle,P1,P2,skin);
  x.save();x.translate(ankle[0]-peg[0],ankle[1]-peg[1]);
- x.save();x.translate(paint.fx||0,(keys.bhand||keys.nohand)&&keys.brake&&hasFoot()?.03:0);x.translate(.68,-.025);x.scale(.78,.78);x.translate(-.68,.025);
+ x.save();x.translate(paint.fx||0,FY+((keys.bhand||keys.nohand)&&keys.brake&&hasFoot()?.03:0));x.translate(.68,-.025);x.scale(.78,.78);x.translate(-.68,.025);
  poly([[.59,-.19],[.68,-.19],[.69,-.1],[.77,-.07],[.77,-.025],[.59,-.025]],SH);line([[.59,-.025],[.77,-.025]],.018,'#666');
  x.restore();x.restore();
  limb(hip,sh,.16,.21,K);line([[hip[0]+.03,hip[1]-.05],[sh[0]+.04,sh[1]+.05]],.014,H1?shade(H1,1.35):'#3a3c47');
@@ -590,7 +649,7 @@ function drawRider(){
 }
 // the snapped-off piece tumbles down and gets left behind on the road
 function drawDebris(G,S){debris.t+=fdt;debris.back+=v*fdt;const px=W/2-S*.75-debris.back*S;if(px<-S){if(debris.t>2)debris=null;return}
- const k=Math.min(1,debris.t/.35),col=pc('plastic')||(paint.starter?'#b23131':'#eef0f3');
+ const k=Math.min(1,debris.t/.35),col=pc('plastic')||(paint.starter?'#b23131':paint.x3?'#2b2d33':'#eef0f3');
  x.save();x.translate(px,G-4-S*.12*(1-k*k));x.rotate((1-k)*7);x.scale(S*.65,S*.65);poly([[-.16,0],[.02,-.045],[.17,-.02],[.13,.02]],col);line([[-.16,0],[.17,-.02]],.008,'#222');x.restore();
  if(debris.t<2){x.fillStyle='#ffd24a';x.textAlign='center';x.font='700 18px system-ui';x.fillText('Fender broke off! Brake!',W/2,MY(.26))}}
 // maps: each one paints everything behind and under the bike. lane: the road friends ride on in the back
@@ -683,11 +742,11 @@ function paintAll(){
  const wide=W>H*1.6,G0=H*(wide?.86:.78),S=Math.min(W/2.03,H/(wide?2.25:2.6));
  const lift=S*(alt<.6?alt:.6+(alt-.6)*.4),cam=Math.max(0,lift-S*.62)*.9,G=G0+cam;
  x.save();x.translate(0,cam);if(cam>0)box(0,-cam,W,cam+1,{garage:'#17171b',beach:'#2a1b52',city:'#060a1c',dirt:'#1c3a63',park:'#1f3478'}[curMap()]);scene(G0,S);x.restore();if(curMap()!=='garage'){const q=Math.min(130,G0*.45);x.fillStyle=grad(0,q,['#0a0c1ab0','#0a0c1a00']);x.fillRect(0,0,W,q)}
- party.draw(G,S);drawRamps(G,S);if(lit())drawPool(G,S);
+ party.draw(G,S);drawRamps(G,S);drawPool(G,S);
  x.fillStyle='#0005';x.beginPath();x.ellipse(W/2,G+4,S*.9,7,0,0,7);x.fill();
- x.save();x.beginPath();x.rect(0,0,W,G);x.clip();x.translate(W/2-S*(.6*Math.cos(th)-.5*Math.sin(th)),G-lift-.26*S);x.scale(S,S);x.rotate(-th);
+ x.save();x.beginPath();x.rect(0,0,W,G);x.clip();x.translate(W/2-S*(.6*Math.cos(th)-.5*Math.sin(th)),G-lift-axle()*S);x.scale(S,S);x.rotate(-th);
  drawBike();
- const{touch,hx,hy}=drawRider();if(lit())drawBeam();
+ const{touch,hx,hy}=drawRider();drawBeam(lit(),rockLit());
  dragT=touch?dragT+fdt:0;if(dragT>3)boosted=true;
  x.restore();
  if(touch){const hxw=W/2-S*(.6*Math.cos(th)-.5*Math.sin(th))+S*(touch[0]*Math.cos(th)+(touch[1]+sus)*Math.sin(th));
@@ -703,7 +762,7 @@ function paintAll(){
  party.tags();x.textAlign='left';x.fillStyle='#7dff9b';x.font='700 18px system-ui';x.fillText(cash(money)+(boosted||scraped?'  +$'+((boosted?5:0)+(scraped?2:0))+' boost':''),14,102);
  if(pop>0){pop-=fdt;x.textAlign='center';x.font='700 16px system-ui';{const w=x.measureText(popText).width+24;x.fillStyle='#17161de0';x.beginPath();x.roundRect?x.roundRect(W/2-w/2,H*.36-20,w,30,15):x.rect(W/2-w/2,H*.36-20,w,30);x.fill();x.fillStyle='#7dff9b'}x.fillText(popText,W/2,H*.36)}
  const tags=[owner&&(gifts.signed()?'👑 OWNER':'Tap Bikes, Owner to show your badge'),(gifts.badge()||badges[myCode])&&(b=>b==='Content creator'?'🎥 CONTENT CREATOR':b.toUpperCase())(String(gifts.badge()||badges[myCode]))].filter(Boolean);
- if(tags.length&&crash<=0){const px=hx,py=hy+sus,bx=W/2-S*(.6*Math.cos(th)-.5*Math.sin(th))+S*(px*Math.cos(th)+py*Math.sin(th)),by=G-lift-.26*S+S*(py*Math.cos(th)-px*Math.sin(th))-S*.28,cx=Math.max(60,Math.min(W-60,bx)),cy=Math.max(100,by);
+ if(tags.length&&crash<=0){const px=hx,py=hy+sus,bx=W/2-S*(.6*Math.cos(th)-.5*Math.sin(th))+S*(px*Math.cos(th)+py*Math.sin(th)),by=G-lift-axle()*S+S*(py*Math.cos(th)-px*Math.sin(th))-S*.28,cx=Math.max(60,Math.min(W-60,bx)),cy=Math.max(100,by);
   x.textAlign='center';x.font='700 14px system-ui';tags.forEach((t,n)=>{const w=x.measureText(t).width+22,y=cy-(tags.length-1-n)*30;x.fillStyle=t.startsWith('👑')?'#ffd24a':t.startsWith('🎥')?'#ff7eb3':'#7cc4ff';x.beginPath();x.roundRect?x.roundRect(cx-w/2,y-13,w,26,13):x.rect(cx-w/2,y-13,w,26);x.fill();x.fillStyle='#1d1830';x.fillText(t,cx,y+5)})}
  if(debris&&crash<=0)drawDebris(G,S);
  if(th>lim()&&alt<.05&&crash<=0&&!broken[paint.name]){x.fillStyle='#fff';x.textAlign='center';x.font='700 18px system-ui';x.fillText('Fender scraping! Brake!',W/2,MY(.22))}
@@ -720,7 +779,7 @@ function preview(cv,bike,h=150){const d=devicePixelRatio||1,w=cv.clientWidth,old
 function showBikes(){Object.keys(keys).forEach(k=>keys[k]=0);document.querySelectorAll('[data-k]').forEach(b=>b.classList.remove('on'));
  garage.hidden=false;list.textContent='';
  const id=document.createElement('p');id.textContent='Your player code: '+myCode+'. Your progress saves on this phone by itself.';list.append(id);
- [2,0,1].forEach(i=>{const bike=BIKES[i],b=document.createElement('button'),cv=document.createElement('canvas');
+ [2,0,1,3].forEach(i=>{const bike=BIKES[i],b=document.createElement('button'),cv=document.createElement('canvas');
   b.className=bike===paint?'sel':'';b.append(cv,bike.name);const sm=document.createElement('small');
   sm.textContent=Math.round(stats(bike).top*2.237)+' mph top speed, '+(bike.tq>1?'extra':bike.tq<1?'lighter':'normal')+' torque';b.append(sm);
   if(!has(bike)){const tag=document.createElement('small');tag.textContent='🔒 '+cash(bike.price)+'. '+(money<bike.price?'You need '+cash(Math.round((bike.price-money)*100)/100)+' more.':'Tap to buy.');b.append(tag)}
@@ -741,7 +800,7 @@ function showShop(){Object.keys(keys).forEach(k=>keys[k]=0);document.querySelect
   const sec=q.slot==='lever'?'brake':q.slot==='rock'?'light':q.slot;
   if(!parts.querySelector('[data-sec='+sec+']')){const h=document.createElement('h2');h.dataset.sec=sec;h.textContent={batt:'Batteries',ctl:'Controllers',motor:'Motors',brake:'Brakes',light:'Lights'}[sec];parts.append(h)}
   b.className=on?'sel':'';b.append((on?'✓ ':'')+q.name+(got?'':', '+cash(q.price)));
-  sm.textContent=(q.id==='rock'?'A hidden light that glows over the back wheel. Uses the same switch. ':q.id==='pod'?'Super bright headlight with an on and off switch. ':q.id==='podY'?'Same light with a yellow lens and a yellow beam. ':q.id==='ub'?'Much stronger hand brake than stock. ':q.id==='foot'?'Unlocks the foot tricks and lets you brake with your foot. ':q.id==='bac'?'Tunable: up to +30 mph, or lots of torque at -5 mph. ':'+'+q.mph+' mph and a bit more torque. ')+(on?'Installed, tap to remove.':got?'Owned, tap to install.':short?'You need '+cash(Math.round((q.price-money)*100)/100)+' more.':'Tap to buy and install.');b.append(sm);if(q.slot==='light'||q.slot==='rock'){const cv=document.createElement('canvas');cv.className='podPic';b.prepend(cv);setTimeout(()=>podPic(cv,q.id))}
+  sm.textContent=(q.id==='rock'?'A hidden light that glows over the back wheel. Gets its own on and off switch. ':q.id==='pod'?'Super bright headlight with an on and off switch. ':q.id==='podY'?'Same light with a yellow lens and a yellow beam. ':q.id==='ub'?'Much stronger hand brake than stock. ':q.id==='foot'?'Unlocks the foot tricks and lets you brake with your foot. ':q.id==='bac'?'Tunable: up to +30 mph, or lots of torque at -5 mph. ':'+'+q.mph+' mph and a bit more torque. ')+(on?'Installed, tap to remove.':got?'Owned, tap to install.':short?'You need '+cash(Math.round((q.price-money)*100)/100)+' more.':'Tap to buy and install.');b.append(sm);if(q.slot==='light'||q.slot==='rock'){const cv=document.createElement('canvas');cv.className='podPic';b.prepend(cv);setTimeout(()=>podPic(cv,q.id))}
   b.onclick=()=>{if(short)return;if(!got){money=Math.round((money-q.price)*100)/100;owned[paint.name]={...have,[q.id]:true}}
    mods[paint.name]={...mine,[q.slot]:on?null:q.id};save();reset();showShop()};parts.append(b);
   if(q.id==='bac'&&on){const box=document.createElement('div'),lab=document.createElement('div'),r=document.createElement('input');box.id='tune';
@@ -859,7 +918,7 @@ const party=(()=>{
  // everything another player sends is checked before it's drawn
  function clean(q){const bike=BIKES[q.b]||BIKES[2],c={},f={};for(const k in PAINT_PARTS)if(hex(q.c?.[k]))c[k]=q.c[k];
   for(const k in GEAR)if(hex(q.f?.[k]))f[k]=q.f[k];for(const k in STYLES){const[key,,list]=STYLES[k];if(Object.hasOwn(list,q.f?.[key]))f[key]=q.f[key]}
-  return{x:num(q.p,-1e9,1e9),v:num(q.v,0,90),th:num(q.t,0,2.8),sus:num(q.s,-.06,.13),k:num(q.k,0,255)|0,crash:q.x?1:0,broken:!!q.br,w:num(q.w,0,1e7),h:num(q.h,0,4),li:!!q.li,pd:num(q.pd,0,2)|0,rk:!!q.rk,sid:typeof q.sid==='string'?q.sid.slice(0,12):'',code:/^[A-Z0-9]{6}$/.test(q.pc)?q.pc:'',m:Object.hasOwn(MAPS,q.m)?q.m:'',bike,c,f,
+  return{x:num(q.p,-1e9,1e9),v:num(q.v,0,90),th:num(q.t,0,2.8),sus:num(q.s,-.06,.13),k:num(q.k,0,255)|0,crash:q.x?1:0,broken:!!q.br,w:num(q.w,0,1e7),h:num(q.h,0,4),li:!!q.li,rl:!!q.rl,pd:num(q.pd,0,2)|0,rk:!!q.rk,sid:typeof q.sid==='string'?q.sid.slice(0,12):'',code:/^[A-Z0-9]{6}$/.test(q.pc)?q.pc:'',m:Object.hasOwn(MAPS,q.m)?q.m:'',bike,c,f,
    name:A[num(q.n?.[0],0,15)|0]+' '+B[num(q.n?.[1],0,15)|0]}}
  const TK=['lean','hand','bhand','nohand','knee','seat','brake'];
  function hear({peers}){const seen=new Set();
@@ -890,12 +949,12 @@ const party=(()=>{
    for(const[s,to]of[[r.arm1,on('hand')||on('nohand')?1:0],[r.arm2,on('bhand')||on('nohand')?1:0]])for(let i=0;i<4;i++){s.v+=((to-s.u)*75-s.v*6.5)*dt/4;s.u+=s.v*dt/4}}
   const n=nearest(),far=!!n&&Math.abs(n.x-pos())>40;if(catchUp.hidden===far)catchUp.hidden=!far;
   if(now-lastSend<70)return;const R=(n,d)=>Math.round(n*d)/d;
-  const s={p:R(pos(),100),v:garage.hidden&&shop.hidden&&admin.hidden&&riderPage.hidden?R(v,10):0,t:R(th,100),s:R(sus,100),k:TK.reduce((m,n,i)=>m|(keys[n]?1<<i:0),0),x:crash>0?1:0,br:broken[paint.name]?1:0,w:Math.round(wheelie*3.281),b:BIKES.indexOf(paint),c:colors[paint.name]||{},f:fit,n:me(),h:R(alt,100),li:lit()?1:0,pd:['','pod','podY'].indexOf(hasPod()),rk:hasRock()?1:0,m:place,sid:gifts.sid,pc:myCode,bg:gifts.tag()||0},j=JSON.stringify(s);
+  const s={p:R(pos(),100),v:garage.hidden&&shop.hidden&&admin.hidden&&riderPage.hidden?R(v,10):0,t:R(th,100),s:R(sus,100),k:TK.reduce((m,n,i)=>m|(keys[n]?1<<i:0),0),x:crash>0?1:0,br:broken[paint.name]?1:0,w:Math.round(wheelie*3.281),b:BIKES.indexOf(paint),c:colors[paint.name]||{},f:fit,n:me(),h:R(alt,100),li:lit()?1:0,rl:rockLit()?1:0,pd:['','pod','podY'].indexOf(hasPod()),rk:hasRock()?1:0,m:place,sid:gifts.sid,pc:myCode,bg:gifts.tag()||0},j=JSON.stringify(s);
   if(j===sent)return;sent=j;lastSend=now;here.presence(s).catch(()=>{})}
  // borrow the bike and rider drawing for someone else, then put everything back
  function ghost(r,px,gy,s,up){const t=r.to,mine=[paint,th,sus,dist,crash,broken,colors,fit,ss,kk,arm1,arm2],mk={...keys};
   x.save();try{paint=t.bike;th=r.th;sus=t.sus;dist=r.x;crash=t.crash;broken=t.broken?{[paint.name]:true}:{};colors={[paint.name]:t.c};fit=t.f;ghostPod=['','pod','podY'][t.pd];ghostRock=t.rk;ss=r.ss;kk=r.kk;arm1=r.arm1;arm2=r.arm2;TK.forEach((n,i)=>keys[n]=!!(t.k&1<<i));
-   x.beginPath();x.rect(0,0,W,gy);x.clip();x.translate(px-s*(.6*Math.cos(th)-.5*Math.sin(th)),gy-up-.26*s);x.scale(s,s);x.rotate(-th);drawBike();drawRider();if(t.li&&anyLight())drawBeam()}catch(e){}
+   x.beginPath();x.rect(0,0,W,gy);x.clip();x.translate(px-s*(.6*Math.cos(th)-.5*Math.sin(th)),gy-up-axle()*s);x.scale(s,s);x.rotate(-th);drawBike();drawRider();drawBeam(t.li&&!!hasLight(),t.rl&&hasRock())}catch(e){}
   finally{ghostPod=ghostRock=null;x.restore();[paint,th,sus,dist,crash,broken,colors,fit,ss,kk,arm1,arm2]=mine;for(const n of TK)keys[n]=mk[n]}}
  let tags=[];
  function drawAll(G,S){tags=[];if(!here||!riders.size)return;const h=S*.3,s=S*.6,gy=G-h*.45;
@@ -927,7 +986,8 @@ const gifts=(()=>{
  // a badge someone else is wearing only shows if the owner really gave it
  const real=async(t,theirSid)=>Array.isArray(t)&&typeof t[2]==='string'&&(t[0]==='OWNER'?t[1]===theirSid&&theirSid!==sid&&fresh(t[3]):BADGES.includes(t[0])&&/^[A-Z0-9]{6}$/.test(t[1]))&&await check('tag|'+t[0]+'|'+t[1]+(t[0]==='OWNER'?'|'+t[3]:''),t[2])?t[0]:'';
  async function hear(g,room){if(!g||typeof g!=='object')return;if(typeof g.ack==='string'){const w=waiting.get(g.ack);if(w){waiting.delete(g.ack);w()}return}
-  if(g.to!==sid||typeof g.id!=='string'||seen.has(g.id)||!(await check(['gift',g.to,g.id,g.money,g.badge].join('|'),g.sig))||seen.has(g.id))return;seen.add(g.id);
+  if(g.to===sid&&seen.has(g.id)){room.gift({ack:g.id});return}
+  if(g.to!==sid||typeof g.id!=='string'||!(await check(['gift',g.to,g.id,g.money,g.badge].join('|'),g.sig))||seen.has(g.id))return;seen.add(g.id);
   const n=Math.floor(+g.money)||0;if(n>0&&n<=1e6){money=Math.min(1e12,money+n);save();popText='🎁 The owner gave you '+cash(n)+'!';pop=5}
   if(g.badge==='none'){mine=null;try{localStorage.removeItem('badge')}catch(e){}popText='The owner took your badge off';pop=4}
   else if(BADGES.includes(g.badge)&&await check('tag|'+g.badge+'|'+myCode,g.tag)){mine=[g.badge,myCode,g.tag];try{localStorage.setItem('badge',JSON.stringify(mine))}catch(e){}popText='🎁 The owner gave you a '+g.badge+' badge!';pop=5}
@@ -936,8 +996,8 @@ const gifts=(()=>{
  async function send(money,badge){const who=party.riders().filter(r=>target==='all'||r.sid===target);if(!who.length){note('They left. Pick someone else.');draw();return}if(!key){draw();return}
   let got=0;const what=money?cash(money):badge==='none'?'badge removal':badge+' badge';note('Sending '+what+'...');
   for(const r of who){const id=sid+Math.random().toString(36).slice(2,10),g={to:r.sid,id,money:money||0,badge:badge||'',tag:badge&&badge!=='none'?await sign('tag|'+badge+'|'+r.code):''};g.sig=await sign(['gift',g.to,g.id,g.money,g.badge].join('|'));
-   waiting.set(id,()=>{got++;note('✓ '+(who.length>1?got+' of '+who.length+' riders':r.name)+' got the '+what+'.')});party.gift(g);await new Promise(q=>setTimeout(q,220))}
-  setTimeout(()=>{if(!got)note("They didn't get it. They may need to refresh their game.")},4000)}
+   waiting.set(id,()=>{got++;note('✓ '+(who.length>1?got+' of '+who.length+' riders':r.name)+' got the '+what+'.')});party.gift(g);for(const wait of[900,2000,3500])setTimeout(()=>{if(waiting.has(id))party.gift(g)},wait);await new Promise(q=>setTimeout(q,120))}
+  setTimeout(()=>{if(!got)note("They didn't get it. They may need to refresh their game.")},5500)}
  function draw(){const list=$('giveWho'),all=party.riders();list.textContent='';$('giveLock').hidden=!!key;$('giveBody').hidden=!key||!all.length;$('giveNone').hidden=!key||!!all.length;if(!key)return;if(target!=='all'&&!all.some(r=>r.sid===target))target='all';
   const add=(t,id)=>{const b=document.createElement('button');b.textContent=t;b.className=id===target?'sel':'';b.onclick=()=>{target=id;note('');draw()};list.append(b)};for(const r of all)add((r.badge?r.badge+' ':'')+r.name,r.sid);if(all.length>1)add('Everyone here','all');else if(all.length&&target==='all'){target=all[0].sid;return draw()}}
  $('giveOpen').onclick=()=>{Object.keys(keys).forEach(k=>keys[k]=0);document.querySelectorAll('[data-k]').forEach(b=>b.classList.remove('on'));note('');sheet.hidden=false;draw()};$('giveClose').onclick=()=>sheet.hidden=true;
@@ -947,10 +1007,16 @@ const gifts=(()=>{
  $('giveOther').onclick=()=>{const n=Math.floor(+$('giveAmount').value);if(!(n>0&&n<=1e6)){note('Type an amount from 1 to 1,000,000.');return}send(n,'')};
  return{sid,unlock,hear,real,fresh,signed:()=>!!key,tag:()=>key?ownerTag:mine,badge:()=>mine?mine[0]:'',refresh:()=>{$('giveOpen').hidden=!owner;if(!sheet.hidden)draw()},cert:()=>mine}})();
 // the light switch sits in the bottom right corner of the road
-const lightBox=$('lightBox');
-function setLight(on){light=on;lightBox.classList.toggle('on',on);$('lightOn').setAttribute('aria-pressed',on);$('lightOff').setAttribute('aria-pressed',!on);try{localStorage.setItem('light',on?'1':'0')}catch(e){}}
-let lightNote=0;$('lightOn').onclick=()=>{if(!anyLight()){lightNote=performance.now()+2500;return}setLight(true)};$('lightOff').onclick=()=>setLight(false);setLight(light);
-function placeLight(){const turned=document.documentElement.classList.contains('side'),b=(turned?document.body.clientHeight-c.offsetTop-c.clientHeight:innerHeight-c.getBoundingClientRect().bottom)+8+'px';if(lightBox.style.bottom!==b)lightBox.style.bottom=b;const own=anyLight(),on=lit();if(lightBox.classList.contains('locked')===own)lightBox.classList.toggle('locked',!own);if(lightBox.classList.contains('on')!==on)lightBox.classList.toggle('on',on);const t=own?'💡 Light':'🔒 Light',q=lightBox.firstElementChild;if(q.textContent!==t)q.textContent=t}
+const lights=$('lights'),headRow=$('lightBox'),rockRow=$('rockBox');
+const keepOn=(k,on)=>{try{localStorage.setItem(k,on?'1':'0')}catch(e){}};
+function setLight(on){light=on;keepOn('light',on)}
+function setRock(on){rockOn=on;keepOn('rockOn',on)}
+let lightNote=0;
+headRow.querySelector('.yes').onclick=()=>{if(!hasLight()){lightNote=performance.now()+2500;return}setLight(true)};headRow.querySelector('.no').onclick=()=>setLight(false);
+rockRow.querySelector('.yes').onclick=()=>setRock(true);rockRow.querySelector('.no').onclick=()=>setRock(false);
+function showRow(row,own,on,text){if(row.classList.contains('locked')===own)row.classList.toggle('locked',!own);if(row.classList.contains('lit')!==on||!row.dataset.set){row.dataset.set=1;row.classList.toggle('lit',on);row.querySelector('.yes').setAttribute('aria-pressed',on);row.querySelector('.no').setAttribute('aria-pressed',!on)}const q=row.firstElementChild;if(q.textContent!==text)q.textContent=text}
+function placeLight(){const turned=document.documentElement.classList.contains('side'),b=(turned?document.body.clientHeight-c.offsetTop-c.clientHeight:innerHeight-c.getBoundingClientRect().bottom)+8+'px';if(lights.style.bottom!==b)lights.style.bottom=b;
+ showRow(headRow,!!hasLight(),lit(),hasPod()?'💡 Baja':hasLight()?'💡 Light':'🔒 Light');if(rockRow.hidden===hasRock())rockRow.hidden=!hasRock();showRow(rockRow,hasRock(),rockLit(),'🛞 Rock')}
 // keep the picture sharp when the bars above it change size
 if(window.ResizeObserver)new ResizeObserver(()=>{if(Math.max(80,c.clientWidth)!==W||Math.max(80,c.clientHeight)!==H)size()}).observe(c);
 // sound effects: everything is made live with Web Audio, no sound files
@@ -958,6 +1024,7 @@ if(window.ResizeObserver)new ResizeObserver(()=>{if(Math.max(80,c.clientWidth)!=
 // upper gear tones sit above the main one. tone, sing, whir: how loud the main tone, upper tones and chain whir are.
 // dark: whir brightness. brake: squeal pitch. chain: clatter loudness
 const VOICE={
+ 'X3':{pitch:.92,mid:3.6,high:7.8,tone:1.15,sing:.95,whir:1,dark:.94,vol:1.02,brake:.94,chain:.045},
  'LBX':{pitch:1,mid:3.75,high:8.1,tone:1,sing:1,whir:1,dark:1,vol:1,brake:1,chain:.045},
  'Ultra Bumble':{pitch:.78,mid:3.3,high:7.2,tone:1.5,sing:.9,whir:.95,dark:.8,vol:1.12,brake:.82,chain:.06},
  'Starter':{pitch:1.27,mid:4.1,high:7.4,tone:.75,sing:1.25,whir:.85,dark:1.2,vol:.85,brake:1.22,chain:.035}};
@@ -1078,7 +1145,7 @@ const cloud=(()=>{
  (async()=>{try{const[u,d]=await Promise.all([window.claude?.use?.('user'),window.claude?.use?.('db')]),id=await u?.id?.();if(!id||!d)return;
   ref=d.doc('data/users/'+id+'/save');ref.onSnapshot(onCloud,()=>{off=true})}catch(e){}})();
  return{status:()=>ref&&loaded&&!off?'Progress saves to your account.':'Progress saves on this device.'}})();
-function frame(t){syncModes();placeLight();syncFoot();const dt=Math.min((t-last)/1000,.05);last=t;fdt=dt;if(garage.hidden&&shop.hidden&&admin.hidden&&riderPage.hidden)step(dt);party.tick(dt);draw();sound.tick();if(t<lightNote&&!anyLight()){x.fillStyle='#ffd24a';x.textAlign='center';x.font='700 16px system-ui';x.fillText('Get a light in Mods first',W/2,H*.42)}if(t<lockNote){x.fillStyle='#ffd24a';x.textAlign='center';x.font='700 16px system-ui';x.fillText('Put the foot brake on in Mods to unlock',W/2,H*.42)}requestAnimationFrame(frame)}
+function frame(t){syncModes();placeLight();syncFoot();const dt=Math.min((t-last)/1000,.05);last=t;fdt=dt;if(garage.hidden&&shop.hidden&&admin.hidden&&riderPage.hidden)step(dt);party.tick(dt);draw();sound.tick();if(t<lightNote&&!hasLight()){x.fillStyle='#ffd24a';x.textAlign='center';x.font='700 16px system-ui';x.fillText('Get a Baja light in Mods first',W/2,H*.42)}if(t<lockNote){x.fillStyle='#ffd24a';x.textAlign='center';x.font='700 16px system-ui';x.fillText('Put the foot brake on in Mods to unlock',W/2,H*.42)}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 // save code: a copy of everything a player has, for a new phone or if the browser clears its storage
 (()=>{const box=$('saveBox'),say=t=>$('saveMsg').textContent=t,obj=q=>q&&typeof q==='object'&&!Array.isArray(q)?q:{},num=q=>Number.isFinite(+q)?Math.max(0,Math.min(1e12,+q)):0,hex=q=>typeof q==='string'&&/^#[0-9a-f]{6}$/i.test(q);
