@@ -193,8 +193,8 @@ window.claude=(()=>{
   async set(body){draft={...tidy(world),...plain(draft),[k]:body};draft=tidy(draft);ls('worldDraft',JSON.stringify(draft));const text=JSON.stringify(draft,null,1);
    document.getElementById('finish').hidden=false;document.getElementById('worldText').value=text;const a=document.getElementById('worldGo');a.href=REPO+(exists?'/edit/main/world.json':'/new/main?filename=world.json&value='+encodeURIComponent(text));
    document.getElementById('finishHow').textContent=exists?'1. Tap Copy. 2. Tap Open GitHub. 3. Delete everything in the box there and paste. 4. Tap Commit changes. It shows in the game a few minutes later.':'1. Tap Open GitHub. The text is already filled in. 2. Tap Commit changes. It shows in the game a few minutes later.'}}}};
- const unlock=async s=>{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('voltwheelie:'+s.toUpperCase().replace(/[^A-Z0-9]/g,'')));return[...new Uint8Array(d)].map(n=>n.toString(16).padStart(2,'0')).join('')==='2725cade5020552116864b2ee4714fd77873fa373427a6b8bbcad6a0d4584ffd'};
- return{unlock,use:async n=>n==='room'?{join,onPeers:()=>()=>{}}:n==='db'?db:n==='user'?{isOwner:async()=>ls('owner')==='1'}:null}})();
+ const unlock=async s=>{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('voltwheelie:'+s.toUpperCase().replace(/[^A-Z0-9]/g,'')));return[...new Uint8Array(d)].map(n=>n.toString(16).padStart(2,'0')).join('')==='b3bf741637060cc6543e0cc4c09d0b072a54880869f7c92e337a1d46ed7e02d3'};
+ return{unlock,use:async n=>n==='room'?{join,onPeers:()=>()=>{}}:n==='db'?db:n==='user'?{isOwner:async()=>ls('owner2')==='1'}:null}})();
 </script>
 <script>
 const c=document.getElementById('c'),keys={};let x=c.getContext('2d'),bt,tip=[-.214,-.58];
@@ -857,16 +857,17 @@ const party=(()=>{
    x.fillStyle=own?'#ffd24a':cc?'#e0307a':'#17161dcc';x.beginPath();x.roundRect?x.roundRect(cx-w/2,y-t,w,t*2,t):x.rect(cx-w/2,y-t,w,t*2);x.fill();x.fillStyle=own?'#1d1830':cc?'#fff':down?'#ff8a7a':bd?'#7dff9b':'#7cc4ff';x.fillText(label,cx,y+(own?5:4))}}
  return{tick(dt){try{tick(dt)}catch(e){}},draw:drawAll,tags:drawTags,pos:()=>here?pos():dist,riders:()=>[...riders.values()].filter(r=>r.to.sid).map(r=>({sid:r.to.sid,code:r.to.code,name:r.to.name,badge:badgeOf(r)})),gift:g=>here?.gift(g),map:()=>here?riders.get(here.host?.())?.to.m||'':'',hostName:()=>here?riders.get(here.host?.())?.to.name||'':''}})();
 // gifts from the owner. each one is signed with a key only the owner code can unlock, so nobody else can hand out money or badges
+try{localStorage.removeItem('owner');localStorage.removeItem('ownerKey')}catch(e){}
 const gifts=(()=>{
- const K={"pub":"BCl6d2gwZNT8Meb2KHBZdpl58JHbQuaF8a6hPwaBMy5z35bo2tL4du+oqnb/B2AS/nF6OADTqXMOR8yeOapygO0=","salt":"fqh4CFTRy0PgG0vCp0Gu4Q==","iv":"K/nrlb9+iWWuYjvl","box":"P/W0D0jOUl9IX0kYVQCRtJ47Ns/LqZGb8CUp74Fm6VOzvcT5LEZV1fBis4JR1mhR4+kl2BnTC7G4mKR4vDTcpa2TVr75q6AFosrqzNr9pgl1uM1RafruiKvX4lmz234T8PofZTAzvcSEH7FDHbKTuCK04xid4GwigaHAhXJ3NrYeKTMcCA4yVc5IhiyKhky3289RQp9GTfG/wg=="},enc=new TextEncoder(),un=s=>Uint8Array.from(atob(s),q=>q.charCodeAt(0)),b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),EC={name:'ECDSA',namedCurve:'P-256'},SG={name:'ECDSA',hash:'SHA-256'},S=crypto.subtle;
+ const K={"pub":"BATMALo2oR9WQvI35XiinaOzv6djLBbhN3z6xJ+QN10owvuEfP80y53JFxHy5sGG+Li/dWMy4kH5eOXKtuULFXo=","salt":"G1PpQbPhA6YnDk8g2Q/aog==","iv":"AZCWYOm/D/NLPd6o","box":"3+fwp3er+4y0/g0ay1r9rSqThQJbLTzCRrGXQRO4AznRxGMIZ7UpU+K8H+Pb8rxnRMBMiFBKXRJG56/RgrpvkypuMfG5VfpQtoP1s461kY6rb0NYE510x+Ws/N80Wa2y1ha6Iklk6pwRWra/0wOQyc9ERrLmyMVsuNvWQGCJj/rQty8x8a0K0zFjLiM12f/2FGsitW4ECwTL7A=="},enc=new TextEncoder(),un=s=>Uint8Array.from(atob(s),q=>q.charCodeAt(0)),b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),EC={name:'ECDSA',namedCurve:'P-256'},SG={name:'ECDSA',hash:'SHA-256'},S=crypto.subtle;
  const sid=Array.from(crypto.getRandomValues(new Uint8Array(9)),n=>(n%36).toString(36)).join(''),seen=new Set(),waiting=new Map(),BADGES=['Content creator','VIP','Moderator','Admin','Helper','Pro rider'];
  const pub=S?S.importKey('raw',un(K.pub),EC,false,['verify']):Promise.reject();pub.catch(()=>{});let key=null,mine=null,ownerTag=null,target='all';
  const check=async(text,sig)=>{try{return await S.verify(SG,await pub,un(sig),enc.encode(text))}catch(e){return false}},sign=async text=>b64(await S.sign(SG,key,enc.encode(text)));
  const load=async raw=>{key=await S.importKey('pkcs8',un(raw),EC,false,['sign']);await stamp()},stamp=async()=>{const t=Date.now();ownerTag=['OWNER',sid,await sign('tag|OWNER|'+sid+'|'+t),t]};
  setInterval(()=>{if(key)stamp().catch(()=>{})},60000);
  async function unlock(code){try{const m=await S.importKey('raw',enc.encode(code.toUpperCase().replace(/[^A-Z0-9]/g,'')),'PBKDF2',false,['deriveKey']),a=await S.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un(K.salt),iterations:500000},m,{name:'AES-GCM',length:256},false,['decrypt']),raw=b64(await S.decrypt({name:'AES-GCM',iv:un(K.iv)},a,un(K.box)));
-   await load(raw);owner=true;try{localStorage.setItem('ownerKey',raw);localStorage.setItem('owner','1')}catch(e){}return true}catch(e){return false}}
- (async()=>{try{const raw=localStorage.getItem('ownerKey');if(raw&&localStorage.getItem('owner')==='1')await load(raw)}catch(e){}
+   await load(raw);owner=true;try{localStorage.setItem('ownerKey2',raw);localStorage.setItem('owner2','1')}catch(e){}return true}catch(e){return false}}
+ (async()=>{try{const raw=localStorage.getItem('ownerKey2');if(raw&&localStorage.getItem('owner2')==='1')await load(raw)}catch(e){}
   try{const t=JSON.parse(localStorage.getItem('badge'));if(t&&BADGES.includes(t[0])&&t[1]===myCode&&await check('tag|'+t[0]+'|'+t[1],t[2]))mine=t}catch(e){}})();
  const fresh=t=>Number.isFinite(t)&&Math.abs(Date.now()-t)<300000;
  // a badge someone else is wearing only shows if the owner really gave it
@@ -1033,9 +1034,9 @@ requestAnimationFrame(frame);
   try{window.restoring=true;for(const k in out)localStorage.setItem(k,JSON.stringify(out[k]));localStorage.setItem('wheel',d.wheel===true?'1':'0');localStorage.setItem('bike',BIKES[d.bike]?d.bike:2);if(Object.hasOwn(POWER,d.mode))localStorage.setItem('mode',d.mode);if(Object.hasOwn(MAPS,d.map))localStorage.setItem('map',d.map);if(/^[A-Z0-9]{6}$/.test(d.code))localStorage.setItem('code',d.code);if(Array.isArray(d.badge))localStorage.setItem('badge',JSON.stringify(d.badge));location.reload()}
   catch(e){window.restoring=false;say("This browser won't save. Turn off Private Browsing and try again.")}}})();
 // owner sign-in, and the copy button for finishing on GitHub
-$('ownerOpen').onclick=()=>{if(owner&&gifts.signed()){try{localStorage.removeItem('owner');localStorage.removeItem('ownerKey')}catch(e){}location.reload();return}$('ownerIn').hidden=false;$('ownerCode').focus()};
+$('ownerOpen').onclick=()=>{if(owner&&gifts.signed()){try{localStorage.removeItem('owner2');localStorage.removeItem('ownerKey2')}catch(e){}location.reload();return}$('ownerIn').hidden=false;$('ownerCode').focus()};
 document.getElementById('open').addEventListener('click',()=>$('ownerOpen').textContent=!owner?'Owner':gifts.signed()?'Turn off owner mode on this phone':'👑 Type my owner code to show my badge');
-$('ownerGo').onclick=async()=>{if(!(await window.claude.unlock($('ownerCode').value))||!(await gifts.unlock($('ownerCode').value))){$('ownerMsg').textContent="That code isn't right.";return}try{localStorage.setItem('owner','1');location.reload()}catch(e){$('ownerMsg').textContent="This browser won't save. Turn off Private Browsing."}};
+$('ownerGo').onclick=async()=>{if(!(await window.claude.unlock($('ownerCode').value))||!(await gifts.unlock($('ownerCode').value))){$('ownerMsg').textContent="That code isn't right.";return}try{localStorage.setItem('owner2','1');location.reload()}catch(e){$('ownerMsg').textContent="This browser won't save. Turn off Private Browsing."}};
 $('worldCopy').onclick=async()=>{const b=$('worldText');try{await navigator.clipboard.writeText(b.value)}catch(e){b.select();document.execCommand('copy')}say('Copied!')};
 // ask the browser to hold on to saves
 navigator.storage?.persist?.().catch(()=>{});
