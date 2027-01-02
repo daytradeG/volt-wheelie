@@ -81,8 +81,11 @@ html.wide #modes{padding:0;flex:1.6}html.wide #modes button{height:32px;padding:
 #partyText{flex:1;min-width:0;font-weight:700;font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#partyOn button{flex:none;padding:0 12px}#catchUp{background:#ffd24a;color:#1d1830}
 html.wide #party{padding-top:3px}html.wide #partyIn,html.wide #partyOn,html.wide #party input,html.wide #party button{height:30px}
 /* start menu */
-html.menu #party,html.menu #live,html.menu header,html.menu #news,html.menu #modes,html.menu nav,html.menu #lights,html.menu #tricks{display:none!important}
-#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;touch-action:manipulation}#menu[hidden],#menuCard[hidden]{display:none}
+#party,header #open,header #openMods,header #openRider,header #turn,html.menu header,html.noTop:not(.wide) header,html.menu #menuOpen,html.menu #modes,html.menu nav,html.menu #lights,html.menu #tricks{display:none!important}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;touch-action:manipulation}#menu[hidden],#menuCard[hidden],#menuGrid button[hidden]{display:none}header button{flex:1}html.wide header button{flex:0 1 110px}html.wide.noTop header{padding-top:4px}
+#tcBtn{position:fixed;left:50%;transform:translateX(-50%);z-index:1;width:auto;flex:none;height:38px;padding:0 15px;border-radius:12px;font-size:.85rem;font-weight:800;border:2px solid #34d17a;background:#123322e6;color:#7dffb0}#tcBtn.off{border-color:#ff5a4a;background:#3a1512e6;color:#ff9a8e}html.wide #tcBtn{left:auto;right:104px;transform:none;height:32px}html.menu #tcBtn,html.menu #regen{display:none!important}
+#regen{display:flex;align-items:center;gap:9px;padding:7px 12px 0;font-weight:700;font-size:.8rem}#regen input{flex:1;min-width:0;height:30px;margin:0;accent-color:#34d17a;touch-action:none}#regen b{width:40px;text-align:right;color:#7dffb0;font-variant-numeric:tabular-nums}html.wide #regen{padding:0;flex:1.5;gap:6px}html.wide #regen b{width:34px}
+#menuOpen{position:fixed;left:10px;z-index:1;width:auto;height:42px;padding:0 15px;flex:none;border-radius:13px;border:2px solid #4a4860;background:#17161dd9;font-size:.85rem}#mSound{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;width:46px;height:46px;flex:none;padding:0;border-radius:50%;background:#17161dcc;font-size:1.25rem}#menuTop #news,#menuTop #update{margin:12px auto 0;max-width:420px;text-align:left;font-size:.88rem}html.wide #mSound{right:auto;left:calc(54% - 62px)}html.wide #menuTop #news,html.wide #menuTop #update{margin:8px 0 0;max-width:88%}#menuCard .big{font:900 2.1rem ui-monospace,Menlo,monospace;letter-spacing:.12em;text-align:center;color:#ffd83a;user-select:text;-webkit-user-select:text}
 #menuTop{padding:calc(env(safe-area-inset-top,0px) + 20px) 18px 34px;text-align:center;background:linear-gradient(#0b0a12e6,#0b0a1200)}
 #logo{display:inline-block;margin:0;font:italic 900 min(15.5vw,84px)/.86 system-ui,sans-serif;letter-spacing:-.045em;text-transform:uppercase;transform:rotate(-4deg) skewX(-4deg);color:#ffd83a;text-shadow:0 3px 0 #b06a00,0 8px 22px #000b}#logo span{display:block;color:#fff;text-shadow:0 3px 0 #6a3fc0,0 8px 22px #000b}
 #menuStats{display:flex;justify-content:center;gap:8px;margin-top:18px}#menuStats div{padding:6px 13px;border-radius:12px;background:#17161dcc;font-size:.74rem;color:#c9c8d6}#menuStats b{display:block;font-size:1.02rem;color:#fff}#menuStats div:first-child b{color:#7dff9b}
@@ -111,12 +114,14 @@ html.side{padding:0}html.side body{position:fixed;left:0;top:0;transform-origin:
 <canvas id="c" aria-label="Road"></canvas>
 <div id="lights"><div id="rockBox" class="lightBox" role="group" aria-label="Rock light" hidden><span>🛞 Rock</span><button class="no">OFF</button><button class="yes">ON</button></div>
 <div id="lightBox" class="lightBox" role="group" aria-label="Headlight"><span>💡 Light</span><button class="no" id="lightOff">OFF</button><button class="yes" id="lightOn">ON</button></div></div>
+<label id="regen">Regen<input type="range" min="0" max="100" step="1" aria-label="Regen: how hard it slows down when you let off the gas"><b></b></label>
 <div id="modes" hidden><button data-mode="eco">Eco</button><button data-mode="daily">Daily</button><button data-mode="sport">Sport</button></div>
 <nav><button data-k="lean">Wheelie</button><button data-k="hand">One hand</button><button data-k="seat">Seat stand</button><button id="foot" aria-expanded="false">Foot tricks</button><button class="gear" id="gDown">Shift −</button><button class="gear" id="gUp">Shift +</button><button class="gear" id="gMode">Auto</button><button data-k="brake">Brake</button><button data-k="gas">Gas</button></nav>
+<button id="menuOpen">☰ Menu</button><button id="tcBtn"></button>
 <div id="tricks" hidden><button data-k="bhand">Brake hand</button><button data-k="nohand">No hands</button><button data-k="knee">Knee knocker</button></div>
 <div id="menu"><div id="menuTop"><h1 id="logo">Volt<span>Wheelie</span></h1><div id="menuStats"><div>Cash<b id="mCash"></b></div><div>Best wheelie<b id="mBest"></b></div><div>Best drag<b id="mDrag"></b></div></div></div>
 <div id="menuPanel"><div id="menuMap"><button id="mPrev" aria-label="Last map">◀</button><span id="mMap" role="status"></span><button id="mNext" aria-label="Next map">▶</button></div><button id="menuPlay">PLAY</button>
-<div id="menuGrid"><button id="mBikes"><i>🏍️</i>Bikes</button><button id="mMods"><i>🔧</i>Mods</button><button id="mRider"><i>🪖</i>Rider</button><button id="mFriends"><i>👥</i>Friends</button><button id="mHow"><i>❓</i>How to ride</button><button id="mSound"><i></i><span></span></button></div></div></div>
+<div id="menuGrid"><button id="mBikes"><i>🏍️</i>Bikes</button><button id="mMods"><i>🔧</i>Mods</button><button id="mRider"><i>🪖</i>Rider</button><button id="mFriends"><i>👥</i>Friends</button><button id="mTurn"><i>🔄</i><span>Sideways</span></button><button id="mHow"><i>❓</i>How to ride</button></div></div><button id="mSound"></button></div>
 <div id="menuCard" hidden><div id="menuCardIn"></div></div>
 <div id="shop" hidden><div class="top"><h1>Mod garage</h1><button id="closeMods">Back</button></div><section id="mapBox"><h2>Maps</h2><div id="mapList"></div><p id="mapNote" hidden></p></section><div id="picks"></div><div id="bay"><canvas></canvas><div id="lift"></div></div><div id="stats"></div><div id="parts"></div></div>
 <div id="booth" hidden><div class="top"><h1>Paint booth</h1><button id="closeBooth">Back</button></div><h3 id="who"></h3><div id="room"><canvas aria-label="Your bike in the paint booth"></canvas><div id="floor"></div></div><div id="cans"></div><div id="swatches"></div><h3>Color wheel</h3><button id="buyWheel"></button><div id="wheelbox"><canvas id="wheel" width="240" height="240" aria-label="Color wheel"></canvas><label id="dark">Brightness<input id="bright" type="range" min="15" max="100" value="100"></label></div><p>The color cans are free.</p></div>
@@ -296,7 +301,7 @@ function layout(){const R=document.documentElement,B=document.body,turned=side&&
  B.style.width=turned?w+'px':'';B.style.height=turned?h+'px':'';B.style.transform=turned?'translateX('+innerWidth+'px) rotate(90deg)':'';
  const t=document.getElementById('turn');t.hidden=innerWidth>innerHeight&&!side;t.textContent=turned?'🔄 Upright':'🔄 Sideways';
  const md=document.getElementById('modes'),head=document.querySelector('header'),nav=document.querySelector('nav');
- if(R.classList.contains('wide'))head.appendChild(md);else nav.before(md);
+ const rg=document.getElementById('regen');if(R.classList.contains('wide')){head.appendChild(rg);head.appendChild(md)}else{nav.before(rg);nav.before(md)}
  const m=document.getElementById('tricks');if(m)m.hidden=true;size()}
 // message height: tucked up top when the screen is sideways, so it doesn't cover him
 const MY=f=>W>H*1.6?24+(f-.15)*170:H*f;
@@ -327,14 +332,16 @@ const gearPull=()=>{if(!paint.car)return 1;const f=v/GEARS[gear];return f>=.995?
 let stalled=false;
 function ride(dt){if(paint.car)gearbox(dt);
  pose(dt);
- if(crash>0){crash-=dt;v*=.97;th=Math.min(2.7,th+2.5*dt);dist+=v*dt;if(crash<=0){burn=flat=0;v=th=om=wheelie=over=0;keys.lean=false;TRICKS.forEach(trickOff);broken={};debris=null;document.querySelector('[data-k=lean]').classList.remove('on')}return}
+ if(crash>0){crash-=dt;v*=.97;if(endo)noseOver(dt);else th=Math.min(2.7,th+2.5*dt);dist+=v*dt;if(crash<=0){stopClear();burn=flat=0;v=th=om=wheelie=over=0;keys.lean=false;TRICKS.forEach(trickOff);broken={};debris=null;document.querySelector('[data-k=lean]').classList.remove('on')}return}
  const air=th,w0=om,bp=brakePow(),brk=keys.brake&&bp>0;
  thr+=((keys.gas&&!keys.hand&&!keys.nohand?1:0)-thr)*Math.min(1,dt*(keys.gas?12:14));
  const st=stats(paint),pm=power(),drive=gearPull()*thr*13*st.tq*pm*Math.max(0,1-Math.pow(v/(st.top*pm*(paint.car?1.006:1)),6));
  a=drive-(brk?6*bp:0)-(v>0?.25+(paint.car?.00004:.0004)*v*v:0);
  v=Math.max(0,v+(a>0?a*.4:a*(th<.02&&brk?1.4:.3))*dt);
  // both wheels on the road: real brakes, and it rolls to a stop by itself when you let off. a wheelie keeps its speed so it stays easy to balance
- if(th<.02&&v>0)v=Math.max(0,v-((1-thr)*(1.5+v*.07)+(brk?bp*(12+v*(paint.car?.3:.1)):0))*dt);
+ if(th<.02&&v>0)v=Math.max(0,v-((1-thr)*(paint.car?1.5+v*.07:1.05+v*.05)*regenPull()+(brk?bp*(paint.car?12+v*.3:7+v*.06):0))*dt);
+ // bikes with a speed or power upgrade lose a little speed in a wheelie, mostly when you let off
+ if(th>.12&&!paint.car&&v>0&&hopped())v=Math.max(0,v-(keys.gas?.2:.6)*dt);
  if(v===0&&a<0)a=0;
  stalled=false;if(th>.35&&v*2.237<.5){crash=1.8;stalled=true;return}
  const up=keys.lean||th>.12,r=paint.car?1:Math.hypot(.7,.45),phi=(paint.car?1.15:Math.atan2(.45,.7))+th;
@@ -787,6 +794,7 @@ function drawStarter(){
 const LAMP={'Nightshade':[2.0,-.17,0],'Shadow':[.85,-.6,.3],'Bolt':[.632,-.407,.3],'X3':[.774,-.54,.3],'Ultra Bumble':[.906,-.647,.3],'LBX':[.867,-.585,.3],'Starter':[.632,-.475,.3]};
 let light=false,rockOn=false;try{light=localStorage.getItem('light')==='1';rockOn=(localStorage.getItem('rockOn')??localStorage.getItem('light'))==='1'}catch(e){}
 let ghostPod=null,ghostRock=null,ghostSpr=null,ghostOff=null;
+const hopped=()=>{const m=mods[paint.name]||{},o=owned[paint.name]||{};return['batt','ctl','motor','spr'].some(s=>m[s]&&o[m[s]])};
 const fitted=(slot,id)=>(mods[paint.name]||{})[slot]===id&&!!(owned[paint.name]||{})[id];
 // parts taken off: 1 front fender, 2 back fender, 4 plate
 const offBits=()=>ghostOff!==null?ghostOff:(fitted('ff','noF')?1:0)|(fitted('rf','noR')?2:0)|(fitted('plate','noP')?4:0),offF=()=>!!(offBits()&1),offP=()=>!!(offBits()&4),noTail=()=>!!broken[paint.name]||!!(offBits()&2);
@@ -1055,7 +1063,21 @@ const RAMP={gap:70,len:3.4,tall:.62};let alt=0,air=false,vy=0,launch=0,airT=0,le
 const curMap=()=>party.map()||place,hasRamps=()=>curMap()==='dirt'||curMap()==='park';
 function ground(q,past){if(!hasRamps())return 0;const s=((q%RAMP.gap)+RAMP.gap)%RAMP.gap-RAMP.gap/2,n=(s+RAMP.len)/RAMP.len;if(n<=0||(s>0&&!(past&&s<1.3)))return 0;return n>1?RAMP.tall*(1+1.6*(n-1)):RAMP.tall*Math.pow(n,1.6)}
 // the start menu shows first, with your bike riding behind it
-let menuOn=true,menuT=0;function menuRide(dt){menuT+=dt;v=9;dist+=v*dt;thr=.45;th=.66+.1*Math.sin(menuT*1.5)+.03*Math.sin(menuT*3.7);sus=.006*Math.sin(menuT*9);crash=0;alt=lean2=0;wheelie=0}
+let menuOn=true,menuT=0;function menuRide(dt){if(party.inRoom()){v=th=om=thr=0;return}menuT+=dt;v=9;dist+=v*dt;thr=.45;th=.66+.1*Math.sin(menuT*1.5)+.03*Math.sin(menuT*3.7);sus=.006*Math.sin(menuT*9);crash=0;alt=lean2=0;wheelie=0}
+// regen: 25% feels like it always did. all the way left it just rolls, all the way right it stops hard
+let regen=.25,tc=true;try{const q=localStorage.getItem('regen');if(q!==null&&q>=0&&q<=1)regen=+q;tc=localStorage.getItem('tc')!=='0'}catch(e){}
+const regenPull=()=>regen<.25?.12+3.52*regen:1+(regen-.25)*3.5;
+// stoppies: with TC off, hard braking lifts the back wheel. let go of the brake to bring it down, or you go over the bars
+let st=0,so=0,stopFt=0,stopBest=0,endo=false;
+function stopTick(dt,v0){if(crash>0)return;const can=!tc&&!paint.car&&!air&&alt<.05&&th<.02&&!keys.lean&&!keys.gas&&!burning&&flat<=0,brk=can&&keys.brake&&brakePow()>0&&(st>.02||v0>4);
+ if(st<=0&&!brk){so=0;return}
+ if(st>.05)v=Math.max(v,v0-5.2*dt);
+ const was=so;so+=((brk?3.5*Math.min(1,v/2.6)-(v<1?5:0):-6.5)+2.2*st-2.6*so)*dt;if(!can)so-=9*dt;st+=so*dt;
+ if(st>.1)stopFt+=v*dt*3.281;
+ if(st<=0){if(stopFt>6){const c=Math.round(stopFt*.12*100)/100;money=Math.round((money+c)*100)/100;popText='Stoppie! '+Math.round(stopFt)+' ft  +'+cash(c);pop=2.4;save()}if(was<-.5){sound.fx.land(Math.min(1,-was/3));sv+=Math.min(1.4,-was*.5)}st=so=stopFt=0}
+ else if(st>1.22){crash=1.8;endo=true;stopFt=0}}
+const noseOver=dt=>{st=Math.min(2.75,st+2.9*dt)},stopClear=()=>{st=so=stopFt=0;endo=false};
+const wheelBase=()=>(paint.wb||1.26)*paint.size,noseDown=a=>{if(a>0){const b=wheelBase(),o=Math.max(0,a-1.15);if(o)x.translate(-o*.62,-Math.sin(Math.min(1.571,o*1.25))*.62);x.translate(b,0);x.rotate(a);x.translate(-b,0)}};
 // burnouts: hold Gas + Brake. after 3 seconds the back tire pops, then you limp on a flat until a new one goes on
 let burn=0,burning=false,flat=0,wspin=0,ghostBurn=null;const BLOW=3,FLAT=8,puffs=[],bits=[],marks=[];
 function burnTick(dt,v0){const was=burning;burning=!!(keys.gas&&keys.brake&&!keys.hand&&!keys.nohand&&brakePow()>0&&!keys.lean&&th<.02&&!air&&alt<.05&&v0<6&&flat<=0&&crash<=0);
@@ -1083,8 +1105,8 @@ const flatDrop=()=>tireNow()[2]?(paint.car?.03:.036):0;
 function backTire(R,unit,paintIt){const[sp,heat,fl]=tireNow();x.save();if(fl){const floor=R-flatDrop()*unit;x.rotate(th);x.beginPath();x.rect(-R*2,-R*2,R*4,R*2+floor);x.clip();x.rotate(-th)}
  paintIt(sp);if(heat>.06){x.globalCompositeOperation='lighter';x.strokeStyle='rgba(255,70,20,'+(heat*heat*.75).toFixed(3)+')';x.lineWidth=R*.2;x.beginPath();x.arc(0,0,R*.9,0,7);x.stroke()}x.restore();
  if(fl){x.save();x.rotate(th);const y=R-flatDrop()*unit;x.fillStyle='#131316';x.beginPath();x.ellipse(0,y-R*.055,R*.62,R*.075,0,0,7);x.fill();for(const[a,b,c]of[[-.55,-.1,.5],[.5,-.06,-.35],[-.2,-.02,.15]]){x.save();x.translate(a*R,y+b*R);x.rotate(c+(ghostBurn?0:Math.sin(dist*5)*.25));x.fillRect(-R*.16,-R*.05,R*.32,R*.085);x.restore()}x.restore()}}
-function step(dt){if(paint.car){for(const k of TRICKS)keys[k]=0;}if(air){burning=false;burn=Math.max(0,burn-dt);fly(dt);return}const v0=v,hold=paint.car&&keys.brake&&keys.gas&&v<.6&&th<.02;ride(dt);if(hold)v=0;burnTick(dt,v0);const q=party.pos(),g=ground(q);
- if(g<alt-.02&&crash<=0&&v>1.5){air=true;airT=0;vy=launch*(fitted('susp','jump')?1.3:1);return}
+function step(dt){if(paint.car){for(const k of TRICKS)keys[k]=0;}if(air){burning=false;burn=Math.max(0,burn-dt);fly(dt);return}const v0=v,hold=paint.car&&keys.brake&&keys.gas&&v<.6&&th<.02;ride(dt);if(hold)v=0;burnTick(dt,v0);stopTick(dt,v0);const q=party.pos(),g=ground(q);
+ if(g<alt-.02&&crash<=0&&v>1.5){st=so=stopFt=0;air=true;airT=0;vy=launch*(fitted('susp','jump')?1.3:1);return}
  if(g>alt)launch=Math.min(4.3,(g-alt)/Math.max(dt,.004));else if(g===0)launch=0;alt=g<alt?Math.max(g,alt-4*dt):g;
  lean2+=(Math.atan((ground(q+(paint.wb||1.26),true)-g)/(paint.wb||1.26))-lean2)*Math.min(1,dt*22)}
 function fly(dt){pose(dt);airT+=dt;vy-=7.2*dt;alt+=vy*dt;dist+=v*dt;thr+=((keys.gas?1:0)-thr)*Math.min(1,dt*12);lean2+=((vy>0?.2:-.08)-lean2)*Math.min(1,dt*3);
@@ -1103,7 +1125,7 @@ function paintAll(){
  burnMarks(G,S);party.draw(G,S);drawRamps(G,S);drawPool(G,S);
  if(paint.car){const far=Math.max(0,1-alt*.5);for(const[a,w,q,k]of[[-.02,1.42,9,.5],[.1,1.02,6,.55]]){x.save();x.translate(W/2+S*a,G+3);x.scale(S*w,q);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(0,0,0,'+k*far+')');g.addColorStop(.7,'rgba(0,0,0,'+k*.8*far+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(-1,-1,2,2);x.restore()}}
  x.fillStyle='#0005';x.beginPath();if(!paint.car)x.ellipse(W/2-S*.6*(1-paint.size),G+4,S*.9*paint.size,7,0,0,7);x.fill();
- const onRoad=()=>{x.beginPath();x.rect(0,0,W,G);x.clip();x.translate(W/2-S*spot(),G-lift-axle()*S-sink()*S+flatDrop()*S);x.scale(S,S);x.rotate(-th-flatDrop()/1.3)},sheeted=GFX.on&&GFX.light?litBike(G,S,onRoad):null;
+ const onRoad=()=>{x.beginPath();x.rect(0,0,W,G);x.clip();x.translate(W/2-S*spot(),G-lift-axle()*S-sink()*S+flatDrop()*S);x.scale(S,S);x.rotate(-th-flatDrop()/1.3);noseDown(st)},sheeted=GFX.on&&GFX.light?litBike(G,S,onRoad):null;
  x.save();onRoad();
  if(!sheeted)drawBike();
  const{touch,hx,hy}=sheeted||drawRider();drawBeam(lit(),rockLit());
@@ -1122,20 +1144,20 @@ function paintAll(){
  if(menuOn)return;
  burnFx(G,S);party.tags();x.textAlign='left';x.fillStyle='#7dff9b';x.font='700 18px system-ui';x.fillText(cash(money)+(boosted||scraped?'  +$'+((boosted?5:0)+(scraped?2:0))+' boost':''),14,102);
  if(pop>0){pop-=fdt;x.textAlign='center';x.font='700 16px system-ui';{const w=x.measureText(popText).width+24;x.fillStyle='#17161de0';x.beginPath();x.roundRect?x.roundRect(W/2-w/2,H*.36-20,w,30,15):x.rect(W/2-w/2,H*.36-20,w,30);x.fill();x.fillStyle='#7dff9b'}x.fillText(popText,W/2,H*.36)}
- const tags=[owner&&(gifts.signed()?'👑 OWNER':'Tap Bikes, Owner to show your badge'),(gifts.badge()||badges[myCode])&&(b=>b==='Content creator'?'🎥 CONTENT CREATOR':b.toUpperCase())(String(gifts.badge()||badges[myCode]))].filter(Boolean);
- if(tags.length&&crash<=0){const px=hx,py=hy+sus,bx=W/2-S*spot()+S*(px*Math.cos(th)+py*Math.sin(th)),by=G-lift-axle()*S+S*(py*Math.cos(th)-px*Math.sin(th))-S*.28,cx=Math.max(60,Math.min(W-60,bx)),cy=Math.max(100,by);
+ const tags=[owner&&(gifts.signed()?'👑 OWNER':'Tap Menu, Bikes, Owner to show your badge'),(gifts.badge()||badges[myCode])&&(b=>b==='Content creator'?'🎥 CONTENT CREATOR':b.toUpperCase())(String(gifts.badge()||badges[myCode]))].filter(Boolean);
+ if(tags.length&&crash<=0){const px=hx,py=hy+sus,bx=W/2-S*spot()+S*(px*Math.cos(th)+py*Math.sin(th)),by=G-lift-axle()*S+S*(py*Math.cos(th)-px*Math.sin(th))-S*.28-st*S*.45,cx=Math.max(60,Math.min(W-60,bx)),cy=Math.max(100,by);
   x.textAlign='center';x.font='700 14px system-ui';tags.forEach((t,n)=>{const w=x.measureText(t).width+22,y=cy-(tags.length-1-n)*30;x.fillStyle=t.startsWith('👑')?'#ffd24a':t.startsWith('🎥')?'#ff7eb3':'#7cc4ff';x.beginPath();x.roundRect?x.roundRect(cx-w/2,y-13,w,26,13):x.rect(cx-w/2,y-13,w,26);x.fill();x.fillStyle='#1d1830';x.fillText(t,cx,y+5)})}
  if(debris&&crash<=0)drawDebris(G,S);
  if(th>lim()&&alt<.05&&crash<=0&&!noTail()){x.fillStyle='#fff';x.textAlign='center';x.font='700 18px system-ui';x.fillText((paint.car?'Bumper':'Fender')+' scraping! Brake!',W/2,MY(.22))}
  x.fillStyle='#fff';x.textAlign='left';x.font='700 26px system-ui';x.fillText(Math.round(v*2.237)+' mph',14,34);
  x.font='600 15px system-ui';x.fillText('Wheelie '+Math.round(wheelie*3.281)+' ft',14,58);x.fillText('Best '+Math.round(best*3.281)+' ft',14,78);
- x.textAlign='right';x.fillText('Angle '+Math.round(th*57.3)+'°',W-14,30);
+ x.textAlign='right';x.fillText(st>.03?'Stoppie '+Math.round(st*57.3)+'°':'Angle '+Math.round(th*57.3)+'°',W-14,30);if(st>.1&&crash<=0){x.textAlign='center';x.fillStyle=st>.85?'#ff6b5a':'#fff';x.font='800 19px system-ui';x.fillText(st>.85?'LET GO OF THE BRAKE!':'Stoppie '+Math.round(stopFt)+' ft',W/2,MY(.235));x.fillStyle='#fff';x.textAlign='right'}
  if(paint.car){const live=engineRevs&&performance.now()-engineRevs[1]<200?engineRevs[0]:revs,f=Math.max(0,Math.min(1,live)),hot=f>.9,bw=118,bx=W-14-bw,by=66;x.save();
   x.fillStyle='#fff';x.font='800 24px system-ui';x.fillText(String(gear+1),W-14,58);x.font='600 13px system-ui';x.fillStyle='#ffffffb0';x.fillText('Gear',W-34,57);
   for(let i=0;i<14;i++){const k=(i+.5)/14;x.fillStyle=k<=f?(k>.88?'#ff3b4d':k>.7?'#ffd24a':'#4ade80'):'#ffffff26';x.fillRect(bx+i*bw/14,by,bw/14-2,9)}
   x.font='600 13px system-ui';x.fillStyle='#ffffffd0';x.fillText((Math.round(live*180)*100).toLocaleString('en-US')+' rpm',W-14,by+25);x.font='700 14px system-ui';if(gearNote){x.fillStyle='#ffd24a';x.fillText(gearNote.text,W-14,by+44)}else if(manual&&hot&&gear<6&&v>3&&v/GEARS[gear]>.88){x.fillStyle='#ff6b78';x.fillText('SHIFT!',W-14,by+44)}x.restore()}
  x.textAlign='center';x.font='700 18px system-ui';if(keys.hand&&wheelie>0&&crash<=0&&!touch)x.fillText('One-hander!',W/2,MY(.15));if(keys.bhand&&wheelie>0&&crash<=0&&!touch)x.fillText('Brake hand!',W/2,MY(.15));if(keys.nohand&&wheelie>0&&crash<=0&&!touch)x.fillText('No hands!',W/2,MY(.15));if(keys.knee&&wheelie>0&&crash<=0&&!touch)x.fillText('Knee knocker!',W/2,MY(.15)+((keys.hand||keys.bhand)?24:0));
- if(crash>0)x.fillText(stalled?'Stopped! Looped out. Restarting':'Too far back! Restarting',W/2,MY(.2));else if(!dist&&!burning&&burn<=0&&flat<=0)x.fillText('Hold Wheelie + Gas to pop it up',W/2,MY(.25));
+ if(crash>0)x.fillText(endo?'Over the bars! Restarting':stalled?'Stopped! Looped out. Restarting':'Too far back! Restarting',W/2,MY(.2));else if(!dist&&!burning&&burn<=0&&flat<=0)x.fillText('Hold Wheelie + Gas to pop it up',W/2,MY(.25));
 }
 const garage=document.getElementById('garage'),list=document.getElementById('list');
 function preview(cv,bike,h=150){const d=devicePixelRatio||1,w=cv.clientWidth,old=[x,paint,th,sus],S=bike.car?Math.min(w/3.15,h/1.3):Math.min(w/2.1,h/1.35);
@@ -1155,7 +1177,7 @@ function showBikes(){Object.keys(keys).forEach(k=>keys[k]=0);document.querySelec
 document.getElementById('open').onclick=showBikes;
 document.getElementById('close').onclick=()=>garage.hidden=true;
 const shop=document.getElementById('shop'),picks=document.getElementById('picks'),parts=document.getElementById('parts');
-const reset=()=>{broken={};debris=null;v=th=om=thr=wheelie=crash=sus=sv=0;alt=vy=launch=lean2=0;air=false;burn=flat=0;burning=false};
+const reset=()=>{broken={};debris=null;v=th=om=thr=wheelie=crash=sus=sv=0;alt=vy=launch=lean2=0;air=false;burn=flat=0;burning=false;st=so=stopFt=0;endo=false};
 function showShop(){Object.keys(keys).forEach(k=>keys[k]=0);document.querySelectorAll('[data-k]').forEach(b=>b.classList.remove('on'));
  shop.hidden=false;showMaps();picks.textContent='';parts.textContent='';
  BIKES.forEach((bike,i)=>{if(!has(bike))return;const b=document.createElement('button');b.textContent=bike.name;b.className=bike===paint?'sel':'';
@@ -1288,7 +1310,7 @@ const party=(()=>{
  // everything another player sends is checked before it's drawn
  function clean(q){const bike=BIKES[q.b]||BIKES[2],c={},f={};for(const k in PAINT_PARTS)if(hex(q.c?.[k]))c[k]=q.c[k];
   for(const k in GEAR)if(hex(q.f?.[k]))f[k]=q.f[k];for(const k in STYLES){const[key,,list]=STYLES[k];if(Object.hasOwn(list,q.f?.[key]))f[key]=q.f[key]}
-  return{x:num(q.p,-1e9,1e9),v:num(q.v,0,170),th:num(q.t,0,2.8),sus:num(q.s,-.06,.13),k:num(q.k,0,255)|0,crash:q.x?1:0,broken:!!q.br,w:num(q.w,0,1e7),h:num(q.h,0,4),li:!!q.li,rl:!!q.rl,pd:num(q.pd,0,2)|0,rk:!!q.rk,sp:num(q.sp,0,2)|0,of:num(q.of,0,7)|0,bu:num(q.bu,0,3)|0,sid:typeof q.sid==='string'?q.sid.slice(0,12):'',code:/^[A-Z0-9]{6}$/.test(q.pc)?q.pc:'',m:Object.hasOwn(MAPS,q.m)?q.m:'',bike,c,f,
+  return{x:num(q.p,-1e9,1e9),v:num(q.v,0,170),th:num(q.t,0,2.8),sus:num(q.s,-.06,.13),k:num(q.k,0,255)|0,crash:q.x?1:0,broken:!!q.br,w:num(q.w,0,1e7),h:num(q.h,0,4),li:!!q.li,rl:!!q.rl,pd:num(q.pd,0,2)|0,rk:!!q.rk,sp:num(q.sp,0,2)|0,of:num(q.of,0,7)|0,bu:num(q.bu,0,3)|0,st:num(q.st,0,2.8),sid:typeof q.sid==='string'?q.sid.slice(0,12):'',code:/^[A-Z0-9]{6}$/.test(q.pc)?q.pc:'',m:Object.hasOwn(MAPS,q.m)?q.m:'',bike,c,f,
    name:A[num(q.n?.[0],0,15)|0]+' '+B[num(q.n?.[1],0,15)|0]}}
  const TK=['lean','hand','bhand','nohand','knee','seat','brake'];
  function hear({peers}){const seen=new Set();
@@ -1319,12 +1341,12 @@ const party=(()=>{
    for(const[s,to]of[[r.arm1,on('hand')||on('nohand')?1:0],[r.arm2,on('bhand')||on('nohand')?1:0]])for(let i=0;i<4;i++){s.v+=((to-s.u)*75-s.v*6.5)*dt/4;s.u+=s.v*dt/4}}
   const n=nearest(),far=!!n&&Math.abs(n.x-pos())>40;if(catchUp.hidden===far)catchUp.hidden=!far;
   if(now-lastSend<70)return;const R=(n,d)=>Math.round(n*d)/d;
-  const s={p:R(pos(),100),v:garage.hidden&&shop.hidden&&admin.hidden&&riderPage.hidden&&!menuOn?R(v,10):0,t:R(th,100),s:R(sus,100),k:TK.reduce((m,n,i)=>m|(keys[n]?1<<i:0),0),x:crash>0?1:0,br:broken[paint.name]?1:0,w:Math.round(wheelie*3.281),b:BIKES.indexOf(paint),c:colors[paint.name]||{},f:fit,n:me(),h:R(alt,100),li:lit()?1:0,rl:rockLit()?1:0,pd:['','pod','podY'].indexOf(hasPod()),rk:hasRock()?1:0,sp:sprId(),of:offBits(),m:place,sid:gifts.sid,pc:myCode,bg:gifts.tag()||0,bu:(burning?1:0)|(flat>0?2:0)},j=JSON.stringify(s);
+  const s={p:R(pos(),100),v:garage.hidden&&shop.hidden&&admin.hidden&&riderPage.hidden&&!menuOn?R(v,10):0,t:R(th,100),s:R(sus,100),k:TK.reduce((m,n,i)=>m|(keys[n]?1<<i:0),0),x:crash>0?1:0,br:broken[paint.name]?1:0,w:Math.round(wheelie*3.281),b:BIKES.indexOf(paint),c:colors[paint.name]||{},f:fit,n:me(),h:R(alt,100),li:lit()?1:0,rl:rockLit()?1:0,pd:['','pod','podY'].indexOf(hasPod()),rk:hasRock()?1:0,sp:sprId(),of:offBits(),m:place,sid:gifts.sid,pc:myCode,bg:gifts.tag()||0,bu:(burning?1:0)|(flat>0?2:0),st:R(st,100)},j=JSON.stringify(s);
   if(j===sent)return;sent=j;lastSend=now;here.presence(s).catch(()=>{})}
  // borrow the bike and rider drawing for someone else, then put everything back
  function ghost(r,px,gy,s,up){const t=r.to,mine=[paint,th,sus,dist,crash,broken,colors,fit,ss,kk,arm1,arm2],mk={...keys};
   x.save();try{paint=t.bike.own&&badgeOf(r)!=='OWNER'?BIKES[2]:t.bike;th=r.th;sus=t.sus;dist=r.x;crash=t.crash;broken=t.broken?{[paint.name]:true}:{};colors={[paint.name]:t.c};fit=t.f;ghostPod=['','pod','podY'][t.pd];ghostRock=t.rk;ghostSpr=t.sp;ghostOff=t.of;ghostBurn=[t.bu&1,!!(t.bu&2)];ss=r.ss;kk=r.kk;arm1=r.arm1;arm2=r.arm2;TK.forEach((n,i)=>keys[n]=!!(t.k&1<<i));
-   x.beginPath();x.rect(0,0,W,gy);x.clip();x.translate(px-s*spot(),gy-up-axle()*s-sink()*s+flatDrop()*s);x.scale(s,s);x.rotate(-th-flatDrop()/1.3);drawBike();drawRider();drawBeam(t.li&&!!hasLight(),t.rl&&hasRock())}catch(e){}
+   x.beginPath();x.rect(0,0,W,gy);x.clip();x.translate(px-s*spot(),gy-up-axle()*s-sink()*s+flatDrop()*s);x.scale(s,s);x.rotate(-th-flatDrop()/1.3);r.st=(r.st||0)+((t.st||0)-(r.st||0))*Math.min(1,fdt*14);noseDown(r.st>.01?r.st:0);drawBike();drawRider();drawBeam(t.li&&!!hasLight(),t.rl&&hasRock())}catch(e){}
   finally{ghostPod=ghostRock=ghostSpr=ghostOff=ghostBurn=null;x.restore();[paint,th,sus,dist,crash,broken,colors,fit,ss,kk,arm1,arm2]=mine;for(const n of TK)keys[n]=mk[n]}}
  let tags=[];
  function drawAll(G,S){tags=[];if(!here||!riders.size)return;const h=S*.3,s=S*.6,gy=G-h*.45;
@@ -1385,7 +1407,7 @@ let lightNote=0;
 headRow.querySelector('.yes').onclick=()=>{if(!hasLight()){lightNote=performance.now()+2500;return}setLight(true)};headRow.querySelector('.no').onclick=()=>setLight(false);
 rockRow.querySelector('.yes').onclick=()=>setRock(true);rockRow.querySelector('.no').onclick=()=>setRock(false);
 function showRow(row,own,on,text){if(row.classList.contains('locked')===own)row.classList.toggle('locked',!own);if(row.classList.contains('lit')!==on||!row.dataset.set){row.dataset.set=1;row.classList.toggle('lit',on);row.querySelector('.yes').setAttribute('aria-pressed',on);row.querySelector('.no').setAttribute('aria-pressed',!on)}const q=row.firstElementChild;if(q.textContent!==text)q.textContent=text}
-function placeLight(){const turned=document.documentElement.classList.contains('side'),b=(turned?document.body.clientHeight-c.offsetTop-c.clientHeight:innerHeight-c.getBoundingClientRect().bottom)+8+'px';if(lights.style.bottom!==b)lights.style.bottom=b;
+function placeLight(){const turned=document.documentElement.classList.contains('side'),b=(turned?document.body.clientHeight-c.offsetTop-c.clientHeight:innerHeight-c.getBoundingClientRect().bottom)+8+'px';if(lights.style.bottom!==b){lights.style.bottom=b;$('menuOpen').style.bottom=b}{const q=(turned?c.offsetTop:c.getBoundingClientRect().top)+8+'px';if($('tcBtn').style.top!==q)$('tcBtn').style.top=q}
  showRow(headRow,!!hasLight(),lit(),hasPod()?'💡 Baja':hasLight()?'💡 Light':'🔒 Light');if(rockRow.hidden===hasRock())rockRow.hidden=!hasRock();showRow(rockRow,hasRock(),rockLit(),'🛞 Rock')}
 // keep the picture sharp when the bars above it change size
 if(window.ResizeObserver)new ResizeObserver(()=>{if(Math.max(80,c.clientWidth)!==W||Math.max(80,c.clientHeight)!==H)size()}).observe(c);
@@ -1457,7 +1479,10 @@ const sound=(()=>{
    const bangs=[bang(0),bang(1),bang(2),bang(3)];
    L.eng={soft:[play(1100,.15),play(2600,.3),play(5200,.4)],hard:[play(2000,.7),play(4200,.9),play(7200,1),play(11500,1),play(16500,1)],amp:amp.gain,lp:lp.frequency,low:low.gain,turbo:{f:whistle.frequency,g:wg2.gain},notes:[[n3,.5,/*N3*/-9],[n6,1,/*N6*/3],[n9,1.5,/*N9*/-1],[n12,2,/*N12*/2],[n18,3,/*N18*/6]],boost:0,rpm:1000,gear:0,cut:0,hot:0,pop:0,last:0,thr:0,
     bang(vol,wait=0){const t=ac.currentTime+wait,s=ac.createBufferSource(),g=ac.createGain();s.buffer=bangs[Math.random()*4|0];s.playbackRate.value=.82+Math.random()*.5;g.gain.value=vol;s.connect(g);g.connect(out);g.connect(echo);s.start(t);flame=Math.max(flame,performance.now()+wait*1000+125)}};L.intake=hiss('bandpass',700,1.1)};
-  L.wind=hiss('bandpass',500,.5);L.brake=hiss('bandpass',2100,9);L.scrape=hiss('bandpass',3400,2.5);L.grind=hiss('bandpass',900,1.2);L.hand=hiss('highpass',4200,.7);L.burn=hiss('bandpass',1150,7);L.burn2=hiss('bandpass',520,2)}
+  L.wind=hiss('bandpass',500,.5);L.brake=hiss('bandpass',2100,9);L.scrape=hiss('bandpass',3400,2.5);L.grind=hiss('bandpass',900,1.2);L.hand=hiss('highpass',4200,.7);L.burn=hiss('bandpass',1150,7);L.burn2=hiss('bandpass',520,2);
+  // regen: a soft double whine that slides down as the motor slows the bike
+  const rl=ac.createBiquadFilter(),rt=ac.createGain(),wob2=ac.createOscillator(),wd2=ac.createGain();rl.type='lowpass';rl.frequency.value=2600;rl.Q.value=.8;rt.gain.value=0;wob2.frequency.value=23;wd2.gain.value=9;wob2.connect(wd2);wob2.start();L.regen={f:[],g:rt.gain,lp:rl.frequency};
+  for(const[t,a]of[['triangle',.62],['sine',.5],['sine',.2]]){const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=200;g.gain.value=a;wd2.connect(o.detune);o.connect(g).connect(rl);o.start();L.regen.f.push(o.frequency)}rl.connect(rt).connect(out)}
  // phones only allow sound after a tap, and pause it when you leave the app
  const wake=()=>{try{if(!ac)start();if(ac&&ac.state!=='running')ac.resume().catch(()=>{})}catch(e){}};
  for(const k of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(k,wake,true);
@@ -1488,7 +1513,7 @@ const sound=(()=>{
   peak=th>0?Math.max(peak,th):0;
   was={play,th,om,crash,debris,paid,money};
   if(!ac||ac.state!=='running')return;
-  const t=ac.currentTime,set=(q,n,s=.04)=>q.setTargetAtTime(n,t,s),ride=play&&crash<=0,m=L.motor,V=VOICE[paint.name]||VOICE.LBX,hz=(55+(burning?15+burn*4:paint.car?v*.5:v)*24+thr*14)*V.pitch,fast=Math.min(1,v/25);
+  const t=ac.currentTime,set=(q,n,s=.04)=>q.setTargetAtTime(n,t,s),ride=play&&crash<=0,m=L.motor,V=VOICE[paint.name]||VOICE.LBX,hz=(paint.car?55+v*12+thr*14:42+(burning?15+burn*4:v)*36+Math.min(1,v/14)*40+thr*12)*V.pitch,fast=Math.min(1,v/25);
   // on the gas the main tone and whir swell; letting off, the upper tones sing on the way down
   if(paint.car&&play&&!L.eng)L.makeEng();
   if(L.eng){const e=L.eng,on=!!paint.car&&play,now=ac.currentTime,dt=Math.min(.1,Math.max(0,now-e.last));e.last=now;
@@ -1519,10 +1544,13 @@ const sound=(()=>{
   set(m.a.f,hz,.03);set(m.b.f,hz*V.mid,.03);set(m.c.f,hz*V.high,.03);
   set(m.a.g,go*V.tone*(.05+.075*push),.06);set(m.b.g,go*V.sing*(.078-.05*push*top),.08);set(m.c.g,go*V.sing*(.028-.01*push*top),.08);
   set(m.whir,go*V.whir*(.075+.075*top+.135*push),.06);for(const[q,f]of m.ring)set(q,f*V.dark);
-  const turn=v/1.9;set(m.turn.f,Math.max(.5,turn),.05);set(m.turn.g,go*(.13-.05*push));set(m.link.f,Math.max(1,turn*7),.05);set(m.link.g,go*(.3-.12*top));
+  // regen whine: only off the gas. it takes over from the normal motor sound as you slide it up
+  {const on=ride&&!paint.car&&!burning&&st<=.02&&!air&&th<.02?Math.max(0,1-thr*2.5)*Math.min(1,Math.max(0,v-.4)/3):0,k=on*regen**.75,f=(150+v*64)*V.pitch;set(L.regen.g,k*.14*V.vol,.07);set(L.regen.f[0],f,.03);set(L.regen.f[1],f*1.503,.03);set(L.regen.f[2],f*3.01,.03);set(L.regen.lp,900+v*120+regen*900,.05);
+   if(k>0){set(m.a.g,go*V.tone*.05*(1-.55*k),.06);set(m.b.g,go*V.sing*.078*(1-.65*k),.08)}}
+  const turn=paint.car?v/1.9:v/1.9*(1+v*.035);set(m.turn.f,Math.max(.5,turn),.05);set(m.turn.g,go*(.13-.05*push));set(m.link.f,Math.max(1,turn*7),.05);set(m.link.g,go*(.3-.12*top));
   set(m.grit.f,hz*V.mid,.03);set(m.grit.g,go*(.3+.35*push),.06);
-  set(m.road.f,320+v*22);set(m.road.g,(paint.car&&ride?Math.min(1,v/2.5)*.7:go)*(th>.05?.09:.16)*(.3+top),.08);
-  set(L.chain.rate,Math.max(.15,Math.min(3,v/9)),.05);set(L.chain.g,ride?Math.min(1,v/2.5)*V.chain*(1+fast):0,.06);
+  set(m.road.f,320+v*(paint.car?22:42));set(m.road.g,(paint.car&&ride?Math.min(1,v/2.5)*.7:go)*(th>.05?.09:.16)*(.3+top),.08);
+  set(L.chain.rate,Math.max(.15,Math.min(5,paint.car?v/9:v/9*(1+v*.03))),.05);set(L.chain.g,ride?Math.min(1,v/2.5)*V.chain*(1+fast):0,.06);
   set(L.wind.g.gain,play?fast*fast*(paint.car?.07:.22):0,.1);set(L.wind.f.frequency,350+v*28);
   {const b=ride&&burning,k=Math.min(1,burn/BLOW);set(L.burn.g.gain,b?(.26+.3*k)*(.8+Math.random()*.4):0,.03);set(L.burn.f.frequency,(980+k*520)*(.94+Math.random()*.12),.03);set(L.burn2.g.gain,b?.3+.2*k:flat>0&&v>.5&&ride?(Math.sin(dist*6)>.3?.55:.05)*Math.min(1,v/3):0,.02)}
   const stop=ride&&!burning&&keys.brake&&brakePow()>0&&v>.6;set(L.brake.g.gain,stop?.12+.16*fast:0,.03);set(L.brake.f.frequency,(1700+v*30)*V.brake);
@@ -1568,8 +1596,8 @@ const cloud=(()=>{
  return{status:()=>ref&&loaded&&!off?'Progress saves to your account.':'Progress saves on this device.'}})();
 function frame(t){syncModes();placeLight();syncFoot();const dt=Math.min((t-last)/1000,.05);last=t;fdt=dt;if(GFX.on&&!GFX.lock&&!document.hidden){GFX.slow=Math.max(0,GFX.slow+(dt>.029?1:-1.5));if(GFX.slow>90){GFX.slow=0;if(GFX.light)GFX.light=false;else GFX.on=false}}if(garage.hidden&&shop.hidden&&admin.hidden&&riderPage.hidden&&!menuOn)step(dt);else if(menuOn)menuRide(dt);party.tick(dt);draw();sound.tick();if(t<lightNote&&!hasLight()){x.fillStyle='#ffd24a';x.textAlign='center';x.font='700 16px system-ui';x.fillText('Get a Baja light in Mods first',W/2,H*.42)}if(t<lockNote){x.fillStyle='#ffd24a';x.textAlign='center';x.font='700 16px system-ui';x.fillText('Put the foot brake on in Mods to unlock',W/2,H*.42)}requestAnimationFrame(frame)}
 // updates: version.json next to this page says which version is newest, so one refresh is always enough
-const BUILD='20270101-234249';
-{let newest='',waiting=false;const opened=Date.now(),parked=()=>menuOn&&$('menuCard').hidden&&garage.hidden&&shop.hidden&&admin.hidden&&riderPage.hidden||v<.5&&crash<=0&&!burning&&!party.inRoom()&&garage.hidden&&shop.hidden&&admin.hidden&&riderPage.hidden&&!menuOn;
+const BUILD='20270102-000553';
+{let newest='',waiting=false;const opened=Date.now(),parked=()=>menuOn&&!party.inRoom()&&$('menuCard').hidden&&garage.hidden&&shop.hidden&&admin.hidden&&riderPage.hidden||v<.5&&crash<=0&&!burning&&!party.inRoom()&&garage.hidden&&shop.hidden&&admin.hidden&&riderPage.hidden&&!menuOn;
  const go=()=>{try{sessionStorage.setItem('updTry',newest+' '+Date.now())}catch(e){}location.replace(location.pathname+'?u='+Date.now().toString(36))};
  // never try the same update over and over if the new page isn't ready yet
  const fresh=()=>{try{const[b,t]=(sessionStorage.getItem('updTry')||'').split(' ');return b!==newest||Date.now()-t>120000}catch(e){return false}};
@@ -1581,13 +1609,25 @@ const BUILD='20270101-234249';
 requestAnimationFrame(frame);
 // start menu buttons
 {const R=document.documentElement,M=$('menu'),card=$('menuCard'),inn=$('menuCardIn'),ids=Object.keys(MAPS),fit2=()=>dispatchEvent(new Event('resize')),ft=n=>Math.round(n).toLocaleString('en-US')+' ft';
- const fill=()=>{$('mCash').textContent=cash(money);$('mBest').textContent=ft(best*3.281);$('mDrag').textContent=ft(bestDrag);$('mMap').textContent=MAPS[place].name;$('mSound').children[0].textContent=$('mute').textContent;$('mSound').children[1].textContent=$('mute').textContent==='🔇'?'Sound off':'Sound on'};
- const play=()=>{if(!menuOn)return;menuOn=false;M.hidden=true;card.hidden=true;R.classList.remove('menu');reset();dist=0;fit2()},map=d=>{place=ids[(ids.indexOf(place)+d+ids.length)%ids.length];try{localStorage.setItem('map',place)}catch(e){}fill()};
+ const fill=()=>{$('mCash').textContent=cash(money);$('mBest').textContent=ft(best*3.281);$('mDrag').textContent=ft(bestDrag);$('mMap').textContent=MAPS[place].name;$('mSound').textContent=$('mute').textContent;$('mSound').setAttribute('aria-label',$('mute').getAttribute('aria-label'));$('mTurn').hidden=$('turn').hidden;$('mTurn').children[1].textContent=$('turn').textContent.replace('🔄 ','');$('menuPlay').textContent=begun?'KEEP RIDING':'PLAY'};
+ let begun=false,at=0;const play=()=>{if(!menuOn)return;menuOn=false;begun=true;M.hidden=true;card.hidden=true;R.classList.remove('menu');reset();dist=at;fit2()},
+ back=()=>{if(menuOn)return;Object.keys(keys).forEach(k=>keys[k]=0);document.querySelectorAll('[data-k]').forEach(b=>b.classList.remove('on'));at=dist;reset();save();menuOn=true;M.hidden=false;R.classList.add('menu');fit2();fill()},map=d=>{place=ids[(ids.indexOf(place)+d+ids.length)%ids.length];try{localStorage.setItem('map',place)}catch(e){}fill()};
  const show=(title,body)=>{inn.textContent='';const t=document.createElement('h2');t.textContent=title;inn.append(t);body();const b=document.createElement('button');b.textContent='Back';b.onclick=()=>card.hidden=true;inn.append(b);card.hidden=false;inn.scrollTop=0},line2=(a,b)=>{const p=document.createElement('p'),s=document.createElement('b');s.textContent=a+' ';p.append(s,b);inn.append(p)},btn=(t,f,c,to=inn)=>{const b=document.createElement('button');b.textContent=t;b.className=c||'';b.onclick=f;to.append(b);return b};
  R.classList.add('menu');fit2();fill();setInterval(()=>{if(menuOn)fill()},400);
  $('menuPlay').onclick=play;$('mPrev').onclick=()=>map(-1);$('mNext').onclick=()=>map(1);$('mBikes').onclick=()=>$('open').click();$('mMods').onclick=()=>$('openMods').click();$('mRider').onclick=()=>$('openRider').click();$('mSound').onclick=()=>{$('mute').click();fill()};
- $('mHow').onclick=()=>show('How to ride',()=>{line2('Wheelie:','tap Wheelie, then hold Gas to pop it up. Let off the gas or tap Brake before you go too far back.');line2('Burnout:','hold Gas and Brake together. After 3 seconds your tire blows out!');line2('Hand drag:','lean way back in a wheelie with One hand to touch the road.');line2('Money:','long wheelies and jumps pay you. Spend it on bikes and mods.');line2('Car:','use Shift + and Shift −, or leave it on Auto.')});
- $('mFriends').onclick=()=>show('Ride with friends',()=>{line2('Public:','ride with anyone who is on right now.');btn('Join the public ride',()=>{play();$('joinPublic').click()},'go');btn('Make a code for my friends',()=>{play();$('makeCode').click()},'go');const w=document.createElement('div'),q=document.createElement('input');w.className='row';q.placeholder='Friend\'s code';q.maxLength=6;q.setAttribute('aria-label','Join code');q.autocapitalize='characters';q.autocomplete='off';q.spellcheck=false;w.append(q);const go=()=>{if(q.value.trim().length<4){q.focus();return}const c=q.value;play();$('joinCode').value=c;$('joinCode').oninput();$('joinGo').click()};btn('Join',go,'',w);q.onkeydown=e=>{if(e.key==='Enter')go()};inn.append(w)})}
+ $('menuOpen').onclick=back;
+ {const s=$('regen').children[0],b=$('regen').children[1],put=()=>{b.textContent=Math.round(regen*100)+'%'};s.value=Math.round(regen*100);put();s.oninput=()=>{regen=s.value/100;put();try{localStorage.setItem('regen',regen)}catch(e){}};
+  const t=$('tcBtn'),lab=()=>{t.textContent=tc?'TC ON':'TC OFF';t.classList.toggle('off',!tc);t.setAttribute('aria-pressed',tc)};lab();t.onclick=()=>{tc=!tc;lab();popText=tc?'TC on: brakes stop you normally':'TC off: hard braking does a stoppie';pop=2.4;try{localStorage.setItem('tc',tc?'1':'0')}catch(e){}}}$('mTurn').onclick=()=>{$('turn').click();fill()};
+ // the announcement, update bar and live count show here instead of over the game
+ for(const k of['update','news','live'])$('menuTop').append($(k));const head=document.querySelector('header');head.append($('giveOpen'));
+ let bare=null;const tops=()=>{const n=$('openAdmin').hidden&&$('giveOpen').hidden;if(n!==bare){bare=n;R.classList.toggle('noTop',n);fit2()}};tops();setInterval(tops,300);
+ const codeNow=()=>($('partyText').textContent.match(/^Code (\w+)/)||[])[1]||'';
+ // after making a code, show it big so it can be sent to friends
+ const waitCode=()=>{let n=0;const t=setInterval(()=>{if(codeNow()||++n>60){clearInterval(t);if(codeNow()){popText='Your code: '+codeNow()+'  (also in Menu, Friends)';pop=9}}},250)};
+ const room=()=>show(codeNow()?'Your private ride':'Public ride',()=>{if(codeNow()){const q=document.createElement('p');q.className='big';q.textContent=codeNow();inn.append(q);line2('Send this code to friends.','They tap Friends and type it in.');const b=btn('Copy the code',async()=>{try{await navigator.clipboard.writeText(codeNow());b.textContent='Copied ✓'}catch(e){b.textContent='Press and hold the code to copy it'}},'go')}
+  line2('Who is on:',$('partyText').textContent.split(' · ')[1]||'');if(!$('catchUp').hidden)btn('Catch up to everyone',()=>{play();$('catchUp').click()},'go');btn('Leave this ride',()=>{$('leaveParty').click();card.hidden=true})});
+ $('mHow').onclick=()=>show('How to ride',()=>{line2('Wheelie:','tap Wheelie, then hold Gas to pop it up. Let off the gas or tap Brake before you go too far back.');line2('Burnout:','hold Gas and Brake together. After 3 seconds your tire blows out!');line2('Stoppie:','turn TC off, get some speed, then hold Brake. Let go before you flip over the bars.');line2('Regen:','how hard the bike slows down when you let off the gas.');line2('Hand drag:','lean way back in a wheelie with One hand to touch the road.');line2('Money:','long wheelies and jumps pay you. Spend it on bikes and mods.');line2('Car:','use Shift + and Shift −, or leave it on Auto.')});
+ $('mFriends').onclick=()=>party.inRoom()?room():show('Ride with friends',()=>{line2('Public:','ride with anyone who is on right now.');btn('Join the public ride',()=>{play();$('joinPublic').click()},'go');btn('Make a code for my friends',()=>{play();$('makeCode').click();waitCode()},'go');const w=document.createElement('div'),q=document.createElement('input');w.className='row';q.placeholder='Friend\'s code';q.maxLength=6;q.setAttribute('aria-label','Join code');q.autocapitalize='characters';q.autocomplete='off';q.spellcheck=false;w.append(q);const go=()=>{if(q.value.trim().length<4){q.focus();return}const c=q.value;play();$('joinCode').value=c;$('joinCode').oninput();$('joinGo').click()};btn('Join',go,'',w);q.onkeydown=e=>{if(e.key==='Enter')go()};inn.append(w)})}
 // save code: a copy of everything a player has, for a new phone or if the browser clears its storage
 (()=>{const box=$('saveBox'),say=t=>$('saveMsg').textContent=t,obj=q=>q&&typeof q==='object'&&!Array.isArray(q)?q:{},num=q=>Number.isFinite(+q)?Math.max(0,Math.min(1e12,+q)):0,hex=q=>typeof q==='string'&&/^#[0-9a-f]{6}$/i.test(q);
  $('saveCopy').onclick=async()=>{box.value='VW1.'+btoa(JSON.stringify({money,best,bestDrag,owned,bought,mods,colors,fit,wheel:hasWheel,bike:BIKES.indexOf(paint),mode,map:place,code:myCode,badge:gifts.cert()}));let ok=false;
